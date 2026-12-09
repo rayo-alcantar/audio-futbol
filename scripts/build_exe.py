@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -34,6 +35,51 @@ def _write_clean_default_config(root: Path, dest: Path) -> None:
     )
 
 
+# DLLs that extension modules load at runtime. Conda keeps them in Library/bin, which is
+# only on PATH when the environment is activated; a missing ffi.dll breaks ctypes (NVDA).
+REQUIRED_BUNDLED_DLLS: tuple[str, ...] = ("ffi", "python3")
+
+
+def _conda_dll_dirs() -> list[str]:
+    """Return the interpreter's DLL folders so PyInstaller resolves them without activation."""
+    prefix = Path(sys.prefix)
+    candidates = [
+        prefix,
+        prefix / "Library" / "mingw-w64" / "bin",
+        prefix / "Library" / "usr" / "bin",
+        prefix / "Library" / "bin",
+        prefix / "Scripts",
+        prefix / "bin",
+        prefix / "DLLs",
+    ]
+    return [str(path) for path in candidates if path.is_dir()]
+
+
+def _build_env() -> dict[str, str]:
+    env = dict(os.environ)
+    extra = _conda_dll_dirs()
+    env["PATH"] = os.pathsep.join(extra + [env.get("PATH", "")])
+    return env
+
+
+def _verify_bundled_dlls(exe: Path) -> None:
+    """Fail the build when a runtime DLL that the game needs was not bundled."""
+    from PyInstaller.archive.readers import CArchiveReader
+
+    names = [name.lower() for name in CArchiveReader(str(exe)).toc]
+    missing = [
+        stem
+        for stem in REQUIRED_BUNDLED_DLLS
+        if not any(Path(name).name.startswith(stem) and name.endswith(".dll") for name in names)
+    ]
+    if missing:
+        raise RuntimeError(
+            "The executable is missing required DLLs: "
+            + ", ".join(missing)
+            + ". Check that the Conda environment's Library/bin folder is reachable."
+        )
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     dist_dir = root / "dist"
@@ -62,11 +108,12 @@ def main() -> None:
         "comtypes.client",
         str(root / "jugar.pyw"),
     ]
-    subprocess.run(cmd, cwd=root, check=True)
+    subprocess.run(cmd, cwd=root, check=True, env=_build_env())
 
     exe = dist_dir / "AudioFutbol.exe"
     if not exe.is_file():
         raise FileNotFoundError(f"Expected executable was not created: {exe}")
+    _verify_bundled_dlls(exe)
 
     portable_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(exe, portable_dir / "AudioFutbol.exe")
