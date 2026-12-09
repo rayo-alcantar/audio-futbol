@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.19.0
+
+- **Aporte de la comunidad de QCSalón (Asuma-Sarutovi y el_brillante):**
+  - **Copa América:** 16 selecciones en 4 grupos de 4 a una vuelta, cuartos, semifinales, tercer lugar y final, con edición oficial (10 de Conmebol y 6 invitadas) o personalizada de 8 o 16, y partida guardada propia. Se suman Bolivia, Chile, Venezuela, Costa Rica, Jamaica, Guatemala y Trinidad y Tobago con sus estadios, para un total de 57 selecciones en amistosos.
+  - **División Profesional de Bolivia 2026:** 16 clubes y 30 jornadas a ida y vuelta. Blooming trae plantilla real y Bolívar, The Strongest y Always Ready usan las de las copas; el resto usa plantilla de ejemplo hasta recibir sus datos. También se agrega Mamelodi Sundowns con su plantilla actual.
+  - **Ceremonias:** salida de los equipos desde el vestuario, sorteo con moneda (sonido `efecto_moneda`), entrega del trofeo y vuelta olímpica al ganar una final. Se activan o desactivan en **Opciones > Partido y reglas**, y `Escape` las omite mientras suenan.
+  - **Tiempo añadido corregido:** el cartel se levanta al minuto 45 o 90 y se juegan todos los minutos anunciados (45+1, 45+2…); el segundo tiempo vuelve a contar desde el minuto 45.
+  - **Menos faltas automáticas:** tus jugadores ya no cometen faltas por su cuenta cuando no elegiste ninguna acción.
+  - **Posición detallada del balón y aviso de quién te marca:** la narración y la tecla `P` dicen si el balón está en la media luna, antes o pasando el círculo central, y qué rival sale a presionarte. Ambas opciones están en **Opciones > Partido y reglas**.
+  - **Carrera mundial con prestigio y desbloqueos (opcional):** los títulos suman puntos de prestigio que abren el mercado de tu país, luego tu continente y por último el mundo. Viene apagada; se activa en **Gestión del club > Fichajes y presupuesto > Prestigio y desbloqueos**.
+  - **Creador de torneos con bombos y grupos a mano:** sorteo al azar, sorteo por bombos que separa equipos del mismo país o grupos armados a mano, y nueve plantillas de formato (Mundial de Clubes, copa continental, copa nacional, liga con liguilla, Copa América y más).
+- **Sonido más claro y cómodo:**
+  - **Volumen igualado entre sonidos:** cada efecto se ajusta a una sonoridad común al cargarse. El grito de gol ya no queda por debajo de otros sonidos y los aplausos largos dejan de tapar al lector de pantalla. Se puede desactivar en **Opciones > Audio**.
+  - **El gol se escucha en los rebotes:** cuando hay gol tras una atajada, un poste o un rechazo, la reacción anterior del público se apaga suavemente para que el gol se oiga claro.
+  - **Volumen de reacciones del público:** aplausos, abucheos y lamentos tienen su propio control en **Opciones > Audio**, separado del ambiente de tribuna y de los efectos.
+  - **Salida de audio del juego:** en **Opciones > Audio** puedes elegir por qué dispositivo suena el juego, por ejemplo los parlantes, mientras el lector de pantalla sigue en los auriculares. Si el dispositivo elegido no está disponible, el juego vuelve a la salida predeterminada.
+
 ## v0.18.0
 
 - **Modo carrera mundial de dirección técnica:** elige por nombre, región o liga entre 2.381 clubes de 91 países y 160 divisiones, o abre una liga válida del Creador. Brasil se juega desde el mismo catálogo con las Séries A, B y C, Copa do Brasil, repechaje de ascenso y clasificación continental, manteniendo recuperables los guardados anteriores de Brasil. El DT conserva reputación, puntos y trayectoria al dimitir, cambiar de equipo o ser destituido, con vacantes y ofertas en otras ligas al cierre de temporada.

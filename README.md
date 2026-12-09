@@ -45,6 +45,7 @@ También puedes iniciar desde terminal con `python -m audiofutbol`.
 |---|---|---|
 | Mundial | 8, 16, 32 o 48 selecciones (oficial o personalizado) | Fase de grupos (en 48 equipos pasan los 2 primeros y 8 mejores terceros), eliminatorias, tercer lugar y final |
 | Liga de Naciones | 8, 16, 32 o 48 selecciones (oficial o personalizado) | Liga a una vuelta, eliminatorias a ida y vuelta (gol de visitante configurable) y final a partido único |
+| Copa América | 16 selecciones (10 de Conmebol y 6 invitadas) o edición personalizada de 8 o 16 | 4 grupos de 4 a una vuelta, cuartos, semifinales, tercer lugar y final |
 | Liga de Campeones de la UEFA | 36 clubes | Fase de liga de 8 fechas, play-off del 9 al 24, eliminatorias a ida y vuelta y final única en Madrid |
 | Copa Libertadores | 32 clubes (con 4 clubes mexicanos o solo Sudamérica) | 8 grupos de 4, ida y vuelta sin tiempo extra ni gol de visitante, final única en Montevideo |
 | Copa Sudamericana | 32 clubes (28 sudamericanos y 4 mexicanos) | 8 grupos de 4, ida y vuelta sin tiempo extra ni gol de visitante, final única en Asunción |
@@ -54,10 +55,11 @@ También puedes iniciar desde terminal con `python -m audiofutbol`.
 | LaLiga 2026-27 | 20 clubes | 38 jornadas a ida y vuelta, desempate final por enfrentamientos directos, zonas europeas y tres descensos |
 | Liga 1 de Perú | 18 clubes | Apertura y Clausura (17 fechas cada uno con localías invertidas), tabla acumulada y playoffs por el título |
 | Liga Profesional Argentina | 20 clubes | 38 jornadas a ida y vuelta sin playoffs; zonas de Libertadores, Sudamericana y dos descensos |
+| División Profesional de Bolivia | 16 clubes | 30 jornadas a ida y vuelta sin playoffs; campeón el que suma más puntos |
 | Brasileirão Série A 2026 | 20 clubes | 38 jornadas de ida y vuelta; campeón por puntos, zonas continentales y cuatro descensos |
 | Brasileirão Série B 2026 | 20 clubes | 38 jornadas de ida y vuelta; dos ascensos directos, dos por repechaje y cuatro descensos |
 | Copa de clubes personalizada | 8, 16, 32 o 64 clubes libres | Selección libre desde el catálogo global de clubes, grupos y eliminatorias |
-| Partido amistoso | 50 selecciones (48 del Mundial y 2 adicionales) | Partido único en formato amistoso o eliminatoria con tiempo extra y penales |
+| Partido amistoso | 57 selecciones (48 del Mundial y 9 adicionales) | Partido único en formato amistoso o eliminatoria con tiempo extra y penales |
 
 En las competiciones de clubes puedes activar **Personalizar participantes** antes de iniciar para intercambiar cualquier club conservando el formato del torneo. Para agregar equipos, selecciones o torneos nuevos, consulta la [Guía para colaboradores](COLABORAR.md).
 
@@ -122,7 +124,7 @@ El historial no guarda las opciones al recorrer menús o el tablero táctico. Pu
 | Ataque (atajos rápidos) | `Q` cambio de frente, `F` pase filtrado, `R` regate, `D` disparo, `B` conducir el balón |
 | Defensa (atajos rápidos) | `1` presionar arriba, `2` defender en bloque, `3` salir a marcar, `4` preparar contraataque, `5` barrida, `6` falta táctica, `7` trampa del fuera de juego |
 | Táctica y contexto | `X` abrir táctica en vivo (esquema, posiciones, cobradores, mentalidad, rendimiento y rival), `N` lector estructurado con estado del partido (marcador, esquemas, ánimo, clima, tensión y llegadas por banda) |
-| Información en vivo | `M` marcador y global, `T` minuto, `P` posesión, zona, carril y portador, `G` goles, `A` tarjetas, `E` tiros y tiros a puerta, `S` estadísticas |
+| Información en vivo | `M` marcador y global, `T` minuto, `P` posesión, lugar exacto del balón (media luna, círculo central, mitad del terreno), carril, portador y quién lo marca, `G` goles, `A` tarjetas, `E` tiros y tiros a puerta, `S` estadísticas |
 | Gestión y ayuda | `C` pedir cambio al cuarto árbitro (se aplica en la siguiente detención; 5 cambios + 1 en tiempo extra), `L` alineación en campo, `H` hacer tiempo, `V` historial del VAR, `F1` ayuda de atajos |
 | Resumen y recuento | `Espacio` salta a la siguiente sección (goles, jugadas, estadísticas), `Escape` cancela la narración |
 
@@ -134,8 +136,8 @@ El menú de **Opciones** está organizado por categorías para facilitar la nave
 
 | Categoría | Ajustes disponibles |
 |---|---|
-| Audio | Volumen maestro, interruptor general de música, volumen de música, volumen de efectos y volumen del ambiente de tribuna (ajustes de 5 en 5 por ciento) |
-| Partido y reglas | Duración de cada jugada (2 minutos, 1 minuto o 30 segundos), VAR, aviso de tiros a puerta y gol de visitante en la Liga de Naciones |
+| Audio | Volumen maestro, interruptor general de música, volumen de música, volumen de efectos, volumen del ambiente de tribuna y volumen de reacciones del público (aplausos y abucheos), todos de 5 en 5 por ciento; igualar el volumen de todos los sonidos; y salida de audio del juego, para escuchar el partido por un dispositivo y el lector de pantalla por otro |
+| Partido y reglas | Duración de cada jugada (2 minutos, 1 minuto o 30 segundos), VAR, aviso de tiros a puerta, gol de visitante en la Liga de Naciones, ceremonias previas y de premiación, posición detallada del balón y aviso de quién te marca |
 | Voz y accesibilidad | Salida a línea Braille con NVDA y prueba de voz con estado de la DLL |
 | Actualizaciones | Búsqueda manual en GitHub Releases con lector de cambios e interruptor de búsqueda automática al iniciar |
 | Leer las reglas del juego | Lector interactivo con el reglamento completo y controles |
