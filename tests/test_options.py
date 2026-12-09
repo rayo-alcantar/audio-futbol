@@ -245,3 +245,50 @@ def test_options_match_submenu_toggles_detailed_position_and_marker_callouts(tmp
     assert any("Aviso de quién te marca" in item for item in menus[1][1])
     reloaded = GameConfig.load(ctx.paths.config_file)
     assert reloaded.posicion_detallada is False and reloaded.marcaje_anunciado is False
+
+
+def test_options_audio_submenu_exposes_reactions_loudness_and_output_device(
+    tmp_path: Path,
+) -> None:
+    keys = [
+        (pygame.K_RETURN, "\r"),
+        # Move to item 5: reactions slider, lower it by 5
+        *[(pygame.K_DOWN, "")] * 5,
+        (pygame.K_LEFT, ""),
+        # Item 6: loudness matching toggle
+        (pygame.K_DOWN, ""),
+        (pygame.K_RIGHT, ""),
+        # Item 7: output device -> cycle forward to the first listed device
+        (pygame.K_DOWN, ""),
+        (pygame.K_RIGHT, ""),
+        (pygame.K_ESCAPE, ""),
+        (pygame.K_ESCAPE, ""),
+    ]
+    ctx, backend, menus = _make_options_context(tmp_path, keys)
+    ctx.audio.play_sfx = MagicMock()  # type: ignore[method-assign]
+    ctx.audio.list_output_devices = MagicMock(  # type: ignore[method-assign]
+        return_value=["Altavoces", "Auriculares"]
+    )
+
+    def _fake_set_device(name: str) -> bool:
+        ctx.config.dispositivo_audio = name
+        return True
+
+    ctx.audio.set_output_device = MagicMock(side_effect=_fake_set_device)  # type: ignore[method-assign]
+
+    run_options_menu(ctx)
+
+    _, audio_items = menus[1]
+    assert audio_items[5].startswith("Volumen de reacciones del público")
+    assert audio_items[6] == "Igualar el volumen de todos los sonidos: activado"
+    assert audio_items[7] == "Salida de audio del juego: predeterminada del sistema"
+
+    assert ctx.config.vol_reacciones == 0.35
+    assert ctx.config.igualar_volumen is False
+    assert ctx.config.dispositivo_audio == "Altavoces"
+    assert any("Salida de audio del juego: Altavoces" in msg for msg, _ in backend.spoken)
+
+    reloaded = GameConfig.load(ctx.paths.config_file)
+    assert reloaded.vol_reacciones == 0.35
+    assert reloaded.igualar_volumen is False
+    assert reloaded.dispositivo_audio == "Altavoces"

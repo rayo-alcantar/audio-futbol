@@ -32,6 +32,9 @@ class GameConfig:
     musica: bool = True
     turno_seg: int = 60
     vol_ambiente: float = 0.25
+    vol_reacciones: float = 0.40
+    igualar_volumen: bool = True
+    dispositivo_audio: str = ""
     gol_visitante: bool = True
     var: bool = True
     aviso_tiros: bool = True
@@ -47,6 +50,13 @@ class GameConfig:
         self.vol_musica = _clamp_unit_float(self.vol_musica, 0.35)
         self.vol_efectos = _clamp_unit_float(self.vol_efectos, 0.50)
         self.vol_ambiente = _clamp_unit_float(self.vol_ambiente, 0.25)
+        self.vol_reacciones = _clamp_unit_float(self.vol_reacciones, 0.40)
+        self.igualar_volumen = (
+            self.igualar_volumen if isinstance(self.igualar_volumen, bool) else True
+        )
+        self.dispositivo_audio = (
+            self.dispositivo_audio.strip() if isinstance(self.dispositivo_audio, str) else ""
+        )
         self.musica = bool(self.musica)
         if isinstance(self.turno_seg, bool) or self.turno_seg not in (120, 60, 30):
             self.turno_seg = 60
@@ -70,6 +80,9 @@ class GameConfig:
             "musica": self.musica,
             "turno_seg": self.turno_seg,
             "vol_ambiente": self.vol_ambiente,
+            "vol_reacciones": self.vol_reacciones,
+            "igualar_volumen": self.igualar_volumen,
+            "dispositivo_audio": self.dispositivo_audio,
             "gol_visitante": self.gol_visitante,
             "var": self.var,
             "aviso_tiros": self.aviso_tiros,

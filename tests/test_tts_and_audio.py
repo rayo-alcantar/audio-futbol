@@ -381,3 +381,143 @@ def test_app_run_opens_window_before_initializing_mixer(tmp_path: Path, monkeypa
 
 
 
+
+
+def _mock_audio_engine(cfg: GameConfig) -> tuple[AudioEngine, object]:
+    from unittest.mock import MagicMock
+
+    audio = AudioEngine(AppPaths.detect(), cfg, init_mixer=False)
+    audio.ok = True
+    audio._pygame = MagicMock()
+    mock_sound = MagicMock()
+    audio._load_sound = MagicMock(return_value=mock_sound)  # type: ignore[method-assign]
+    return audio, mock_sound
+
+
+def test_loudness_gain_matches_quiet_and_loud_samples_within_clamps() -> None:
+    import array
+
+    from audiofutbol.engine.audio import (
+        LOUDNESS_MAX_GAIN,
+        LOUDNESS_MIN_GAIN,
+        loudness_gain_for_samples,
+    )
+
+    quiet = array.array("h", [300, -300] * 2000)  # about -40 dBFS
+    loud = array.array("h", [20000, -20000] * 2000)  # about -4 dBFS
+    target = array.array("h", [3277, -3277] * 2000)  # about -20 dBFS
+
+    assert loudness_gain_for_samples(quiet) == LOUDNESS_MAX_GAIN
+    assert loudness_gain_for_samples(loud) == LOUDNESS_MIN_GAIN
+    assert abs(loudness_gain_for_samples(target) - 1.0) < 0.02
+    assert loudness_gain_for_samples(array.array("h")) == 1.0
+    assert loudness_gain_for_samples(array.array("h", [0] * 100)) == 1.0
+
+
+def test_reactions_follow_their_own_slider_not_effects_or_ambience() -> None:
+    from unittest.mock import MagicMock
+
+    cfg = GameConfig(vol_maestro=0.65, vol_efectos=1.0, vol_ambiente=1.0, vol_reacciones=0.0)
+    audio, mock_sound = _mock_audio_engine(cfg)
+    channel = MagicMock()
+    mock_sound.play.return_value = channel  # type: ignore[attr-defined]
+
+    audio.play_sfx("ovacion")
+    assert channel.set_volume.call_args[0] == (0.0, 0.0)
+
+    cfg.vol_reacciones = 0.40
+    audio.play_sfx("abucheo")
+    quiet_left, _ = channel.set_volume.call_args[0]
+    cfg.vol_reacciones = 0.80
+    audio.play_sfx("abucheo")
+    loud_left, _ = channel.set_volume.call_args[0]
+    assert 0.0 < quiet_left < loud_left
+
+
+def test_goal_fades_out_lingering_save_and_crowd_reactions() -> None:
+    from unittest.mock import MagicMock
+
+    cfg = GameConfig()
+    audio, mock_sound = _mock_audio_engine(cfg)
+    save_channel = MagicMock()
+    save_channel.get_busy.return_value = True
+    ball_channel = MagicMock()
+    goal_channel = MagicMock()
+    mock_sound.play.side_effect = [save_channel, ball_channel, goal_channel]  # type: ignore[attr-defined]
+
+    audio.play_sfx("parada")
+    audio.play_sfx("balon")
+    audio.play_sfx("gol")
+
+    save_channel.fadeout.assert_called_once()
+    ball_channel.fadeout.assert_not_called()
+    goal_channel.fadeout.assert_not_called()
+
+
+def test_loudness_gain_is_applied_and_can_be_disabled() -> None:
+    import array
+    from unittest.mock import MagicMock
+
+    cfg = GameConfig(vol_maestro=1.0, vol_efectos=1.0)
+    audio, mock_sound = _mock_audio_engine(cfg)
+    audio._pygame.mixer.get_init.return_value = (44100, -16, 2)  # type: ignore[attr-defined]
+    mock_sound.get_raw.return_value = array.array("h", [300, -300] * 2000).tobytes()  # type: ignore[attr-defined]
+    channel = MagicMock()
+    mock_sound.play.return_value = channel  # type: ignore[attr-defined]
+
+    audio.play_sfx("balon")
+    boosted, _ = channel.set_volume.call_args[0]
+
+    cfg.igualar_volumen = False
+    audio.play_sfx("balon")
+    plain, _ = channel.set_volume.call_args[0]
+
+    assert abs(plain - MASTER_SFX_HEADROOM) < 1e-6
+    assert boosted > plain
+
+
+def test_output_device_is_requested_and_falls_back_to_default() -> None:
+    from unittest.mock import MagicMock
+
+    cfg = GameConfig()
+    audio = AudioEngine(AppPaths.detect(), cfg, init_mixer=False)
+    fake_pygame = MagicMock()
+    fake_pygame.mixer.get_init.return_value = None
+    fake_pygame.mixer.music.get_busy.return_value = False
+    audio._pygame = fake_pygame
+    audio.ok = True
+
+    assert audio.set_output_device("Altavoces de prueba") is True
+    first_call = fake_pygame.mixer.init.call_args_list[0]
+    assert first_call.kwargs.get("devicename") == "Altavoces de prueba"
+    assert audio.active_device == "Altavoces de prueba"
+    assert cfg.dispositivo_audio == "Altavoces de prueba"
+
+    fake_pygame.mixer.init.reset_mock()
+    fake_pygame.mixer.init.side_effect = [RuntimeError("no device"), None]
+    assert audio.set_output_device("Dispositivo ausente") is False
+    assert audio.ok is True
+    assert audio.active_device == ""
+
+
+def test_config_clamps_new_audio_fields_from_corrupted_json(tmp_path: Path) -> None:
+    import json
+
+    cfg_path = tmp_path / "config.json"
+    cfg_path.write_text(
+        json.dumps({"vol_reacciones": "alto", "igualar_volumen": "si", "dispositivo_audio": 7}),
+        encoding="utf-8",
+    )
+    loaded = GameConfig.load(cfg_path)
+    assert loaded.vol_reacciones == 0.40
+    assert loaded.igualar_volumen is True
+    assert loaded.dispositivo_audio == ""
+
+    loaded.vol_reacciones = 0.15
+    loaded.igualar_volumen = False
+    loaded.dispositivo_audio = "  Auriculares  "
+    assert loaded.save(cfg_path)
+    again = GameConfig.load(cfg_path)
+    assert again.vol_reacciones == 0.15
+    assert again.igualar_volumen is False
+    assert again.dispositivo_audio == "Auriculares"

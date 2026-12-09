@@ -103,6 +103,38 @@ VOLUME_CURVE_EXPONENT = 2.2
 
 CROWD_EVENTS: frozenset[str] = frozenset({"tribuna"})
 REACTION_EVENTS: frozenset[str] = frozenset({"ovacion", "abucheo", "casi"})
+# Long crowd/keeper reactions that must not mask the goal roar on rebounds.
+DUCK_ON_GOAL_EVENTS: frozenset[str] = frozenset({"parada", "poste", "casi", "ovacion", "abucheo"})
+GOAL_DUCK_FADE_MS = 220
+
+# Loudness matching: files are peak-normalized, so their perceived level differs by
+# more than 15 dB. Each sound is scaled toward a common RMS target when loaded.
+LOUDNESS_TARGET_DBFS = -20.0
+LOUDNESS_MIN_GAIN = 0.35
+LOUDNESS_MAX_GAIN = 2.0
+LOUDNESS_MAX_SAMPLES = 60_000
+
+
+def loudness_gain_for_samples(samples: Any, target_dbfs: float = LOUDNESS_TARGET_DBFS) -> float:
+    """Return the gain that brings 16-bit PCM `samples` to `target_dbfs` RMS (clamped)."""
+    total = len(samples)
+    if total == 0:
+        return 1.0
+    stride = max(1, total // LOUDNESS_MAX_SAMPLES)
+    acc = 0.0
+    count = 0
+    for idx in range(0, total, stride):
+        val = samples[idx]
+        acc += float(val) * float(val)
+        count += 1
+    if count == 0 or acc <= 0.0:
+        return 1.0
+    rms = math.sqrt(acc / count) / 32768.0
+    if rms <= 1e-6:
+        return 1.0
+    current_dbfs = 20.0 * math.log10(rms)
+    gain = 10.0 ** ((target_dbfs - current_dbfs) / 20.0)
+    return max(LOUDNESS_MIN_GAIN, min(LOUDNESS_MAX_GAIN, gain))
 
 
 def perceptual_gain(level: float, master: float = 1.0, headroom: float = 1.0) -> float:
@@ -129,6 +161,13 @@ def score_sound_tokens(tokens: list[str], aliases: list[str]) -> float:
     return best
 
 
+def _channel_busy(channel: Any) -> bool:
+    try:
+        return bool(channel.get_busy())
+    except Exception:
+        return False
+
+
 class AudioEngine:
     """Manages sound effects, crowd loop, background music, and themes."""
 
@@ -145,6 +184,9 @@ class AudioEngine:
         self._synth_cache: dict[tuple[Any, ...], Any] = {}
         self._crowd_channel: Any = None
         self._music_stream: io.BytesIO | None = None
+        self._loudness: dict[Path, float] = {}
+        self._duckable_channels: list[Any] = []
+        self._active_device: str = ""
 
         if init_mixer:
             self.ensure_mixer()
@@ -186,15 +228,32 @@ class AudioEngine:
         for drv in drivers:
             if drv is not None:
                 os.environ["SDL_AUDIODRIVER"] = drv
-            for init_kwargs in (
-                {"frequency": 44100, "size": -16, "channels": 2, "buffer": 2048},
-                {},
-            ):
+            device = str(getattr(self.config, "dispositivo_audio", "") or "").strip()
+            attempts: list[dict[str, Any]] = []
+            if device:
+                attempts.append(
+                    {
+                        "frequency": 44100,
+                        "size": -16,
+                        "channels": 2,
+                        "buffer": 2048,
+                        "devicename": device,
+                    }
+                )
+            attempts.extend(
+                [{"frequency": 44100, "size": -16, "channels": 2, "buffer": 2048}, {}]
+            )
+            for init_kwargs in attempts:
                 try:
                     pygame.mixer.init(**init_kwargs)
                     pygame.mixer.set_num_channels(32)
                     self.ok = True
-                    logger.info("Audio mixer initialized: %s", pygame.mixer.get_init())
+                    self._active_device = str(init_kwargs.get("devicename", "") or "")
+                    logger.info(
+                        "Audio mixer initialized: %s on device %r",
+                        pygame.mixer.get_init(),
+                        self._active_device or "default",
+                    )
                     return True
                 except Exception as exc:
                     last_exc = exc
@@ -280,6 +339,77 @@ class AudioEngine:
                 self._cache[filepath] = None
         return self._cache[filepath]
 
+    def _loudness_gain(self, filepath: Path, sound: Any) -> float:
+        """Return the cached loudness-matching gain for a loaded sound (1.0 when disabled)."""
+        if not getattr(self.config, "igualar_volumen", True):
+            return 1.0
+        if filepath in self._loudness:
+            return self._loudness[filepath]
+        gain = 1.0
+        try:
+            raw = sound.get_raw()
+            init = self._pygame.mixer.get_init()
+            if isinstance(raw, (bytes, bytearray)) and isinstance(init, tuple) and init[1] == -16:
+                samples = array.array("h")
+                usable = len(raw) - (len(raw) % 2)
+                samples.frombytes(bytes(raw[:usable]))
+                if sys.byteorder != "little":
+                    samples.byteswap()
+                gain = loudness_gain_for_samples(samples)
+        except Exception:
+            gain = 1.0
+        self._loudness[filepath] = gain
+        return gain
+
+    def _duck_for_goal(self) -> None:
+        """Fade out lingering save/miss reactions so a rebound goal is clearly heard."""
+        channels, self._duckable_channels = self._duckable_channels, []
+        for channel in channels:
+            try:
+                if channel.get_busy():
+                    channel.fadeout(GOAL_DUCK_FADE_MS)
+            except Exception:
+                pass
+
+    def list_output_devices(self) -> list[str]:
+        """Return the names of available audio output devices (empty when unknown)."""
+        if self._pygame is None:
+            return []
+        try:
+            from pygame._sdl2 import audio as sdl2_audio  # type: ignore[import-not-found]
+
+            names = sdl2_audio.get_audio_device_names(False)
+        except Exception:
+            return []
+        result: list[str] = []
+        for name in names or []:
+            text = name.decode("utf-8", "replace") if isinstance(name, bytes) else str(name)
+            if text and text not in result:
+                result.append(text)
+        return result
+
+    @property
+    def active_device(self) -> str:
+        """Device name the mixer is bound to, or empty string for the system default."""
+        return self._active_device
+
+    def set_output_device(self, device: str) -> bool:
+        """Persist `device` in config and reopen the mixer on it (system default if empty).
+
+        Returns True when the mixer ended up on the requested device.
+        """
+        self.config.dispositivo_audio = str(device or "").strip()
+        music_was_playing = self.is_music_playing()
+        self.stop_crowd_ambience()
+        self._duckable_channels = []
+        self._cache.clear()
+        self._synth_cache.clear()
+        self._loudness.clear()
+        ok = self.ensure_mixer(force_reinit=True)
+        if ok and music_was_playing:
+            self.play_menu_music()
+        return ok and self._active_device == self.config.dispositivo_audio
+
     def play_sfx(
         self,
         event: str,
@@ -293,12 +423,20 @@ class AudioEngine:
         paths = self.candidates(event)
         if not paths:
             return None
-        sound = self._load_sound(random.choice(paths))
+        filepath = random.choice(paths)
+        sound = self._load_sound(filepath)
         if sound is None:
             return None
+        if event == "gol":
+            self._duck_for_goal()
         try:
             channel = sound.play(loops=-1 if loop else 0)
             if channel is not None:
+                if event in DUCK_ON_GOAL_EVENTS:
+                    self._duckable_channels = [
+                        ch for ch in self._duckable_channels if _channel_busy(ch)
+                    ]
+                    self._duckable_channels.append(channel)
                 if event in CROWD_EVENTS:
                     base_gain = perceptual_gain(
                         self.config.vol_ambiente,
@@ -312,24 +450,21 @@ class AudioEngine:
                         headroom=MASTER_SFX_HEADROOM * 0.85,
                     )
                 elif event in REACTION_EVENTS:
-                    eff_gain = perceptual_gain(
-                        self.config.vol_efectos,
+                    # Applause, boos and near-miss gasps have their own slider so they
+                    # can be lowered under the screen reader without muting the match.
+                    base_gain = perceptual_gain(
+                        self.config.vol_reacciones,
                         master=self.config.vol_maestro,
                         headroom=MASTER_SFX_HEADROOM * 0.65,
                     )
-                    crowd_gain = perceptual_gain(
-                        self.config.vol_ambiente,
-                        master=self.config.vol_maestro,
-                        headroom=MASTER_CROWD_HEADROOM,
-                    )
-                    base_gain = max(eff_gain, crowd_gain)
                 else:
                     base_gain = perceptual_gain(
                         self.config.vol_efectos,
                         master=self.config.vol_maestro,
                         headroom=MASTER_SFX_HEADROOM,
                     )
-                vol = max(0.0, min(1.0, base_gain * max(0.0, float(volume))))
+                loudness = self._loudness_gain(filepath, sound)
+                vol = max(0.0, min(1.0, base_gain * loudness * max(0.0, float(volume))))
                 left = vol if pan is None else vol * min(1.0, max(0.0, 1.0 - pan))
                 right = vol if pan is None else vol * min(1.0, max(0.0, 1.0 + pan))
                 channel.set_volume(left, right)
@@ -346,7 +481,8 @@ class AudioEngine:
         paths = self.candidates("tribuna")
         if not paths:
             return
-        sound = self._load_sound(random.choice(paths))
+        filepath = random.choice(paths)
+        sound = self._load_sound(filepath)
         if sound is None:
             return
         try:
@@ -357,6 +493,7 @@ class AudioEngine:
                     master=self.config.vol_maestro,
                     headroom=MASTER_CROWD_HEADROOM,
                 )
+                gain *= self._loudness_gain(filepath, sound)
                 vol = max(0.0, min(1.0, gain * attendance_factor))
                 channel.set_volume(vol, vol)
             self._crowd_channel = channel

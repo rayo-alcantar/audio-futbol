@@ -127,6 +127,24 @@ def _run_section_menu(
                 ctx.ui.speak(res, interrupt=True)
 
 
+def _reactions_text(value: float) -> str:
+    return (
+        "Volumen de reacciones del público, aplausos y abucheos: "
+        f"{round(value * 100)} por ciento"
+    )
+
+
+def _loudness_text(enabled: bool) -> str:
+    estado = "activado" if enabled else "desactivado"
+    return f"Igualar el volumen de todos los sonidos: {estado}"
+
+
+def _device_text(device: str) -> str:
+    if not device:
+        return "Salida de audio del juego: predeterminada del sistema"
+    return f"Salida de audio del juego: {device}"
+
+
 def _run_audio_options(ctx: GameContext) -> None:
     cfg = ctx.config
 
@@ -165,6 +183,35 @@ def _run_audio_options(ctx: GameContext) -> None:
         ctx.audio.play_sfx("tribuna")
         return f"Volumen del ambiente de tribuna: {round(cfg.vol_ambiente * 100)} por ciento"
 
+    def adjust_reactions(delta: int) -> str:
+        cfg.vol_reacciones = _step_volume(cfg.vol_reacciones, delta)
+        ctx.audio.play_sfx("ovacion")
+        return _reactions_text(cfg.vol_reacciones)
+
+    def toggle_loudness(_delta: int) -> str:
+        cfg.igualar_volumen = not cfg.igualar_volumen
+        ctx.audio.play_sfx("balon")
+        return _loudness_text(cfg.igualar_volumen)
+
+    def cycle_device(delta: int) -> str:
+        devices = [""] + [d for d in ctx.audio.list_output_devices() if d]
+        current = cfg.dispositivo_audio if cfg.dispositivo_audio in devices else ""
+        target = devices[(devices.index(current) + delta) % len(devices)]
+        if len(devices) == 1:
+            return (
+                "Salida de audio: predeterminada del sistema. "
+                "No se encontraron otros dispositivos."
+            )
+        if ctx.audio.set_output_device(target):
+            ctx.audio.play_sfx("aceptar")
+            return _device_text(target)
+        ctx.audio.set_output_device("")
+        ctx.audio.play_sfx("volver")
+        return (
+            f"No se pudo usar {target}. "
+            "Se vuelve a la salida predeterminada del sistema."
+        )
+
     entries = [
         _OptionItem(
             label=lambda: f"Volumen maestro: {round(cfg.vol_maestro * 100)} por ciento",
@@ -190,10 +237,23 @@ def _run_audio_options(ctx: GameContext) -> None:
             on_adjust=adjust_ambience,
             on_select=slider_hint,
         ),
+        _OptionItem(
+            label=lambda: _reactions_text(cfg.vol_reacciones),
+            on_adjust=adjust_reactions,
+            on_select=slider_hint,
+        ),
+        _OptionItem(
+            label=lambda: _loudness_text(cfg.igualar_volumen),
+            on_adjust=toggle_loudness,
+        ),
+        _OptionItem(
+            label=lambda: _device_text(cfg.dispositivo_audio),
+            on_adjust=cycle_device,
+        ),
     ]
     _run_section_menu(
         ctx,
-        "Audio. Con izquierda y derecha ajustas los volúmenes de 5 en 5",
+        "Audio. Con izquierda y derecha ajustas cada opción; los volúmenes cambian de 5 en 5",
         entries,
         save_on_exit=True,
     )
