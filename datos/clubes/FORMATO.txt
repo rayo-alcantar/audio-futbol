@@ -16,5 +16,7 @@ laliga_clubes.csv: 15 clubes de LaLiga 2026-27 (Real Madrid, Barcelona, Atletico
 europa_clubes.csv: clubes europeos adicionales con calidades ESTIMADAS (Juventus, Milan, Bayern, Dortmund, etc.). Corrigelos libremente.
 liga1_clubes.csv: Universitario y Alianza Lima. Sporting Cristal, Melgar y Cusco estan en sudamericana_clubes.csv y libertadores_clubes.csv.
 liga_argentina_2025.csv: 10 clubes argentinos adicionales para la Liga Profesional Argentina (los otros 10 estan en libertadores_clubes.csv y sudamericana_clubes.csv).
+bolivia_clubes.csv: Blooming con plantilla real. Bolivar, The Strongest y Always Ready estan en libertadores_clubes.csv y sudamericana_clubes.csv; los otros 12 clubes de la liga boliviana usan plantilla de ejemplo hasta que agregues sus jugadores.
+africa_clubes.csv: Mamelodi Sundowns con la plantilla actual.
 IMPORTANTE: los CSV de esta carpeta se fusionan por club. Un club debe vivir en un solo archivo.
 Para agregar un club propio escribe al menos 11 jugadores en cualquier CSV y aparecera en todos los selectores de torneos personalizados.

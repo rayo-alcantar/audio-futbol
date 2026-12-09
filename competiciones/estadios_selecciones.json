@@ -197,9 +197,37 @@
       "Estadio Nacional",
       "Lima"
     ],
+    "Chile": [
+      "Estadio Nacional Julio Martínez Prádanos",
+      "Santiago"
+    ],
     "Italia": [
       "Stadio Olimpico",
       "Roma"
+    ],
+    "Bolivia": [
+      "Estadio Hernando Siles",
+      "La Paz"
+    ],
+    "Venezuela": [
+      "Estadio Monumental de Maturín",
+      "Maturín"
+    ],
+    "Costa Rica": [
+      "Estadio Nacional de Costa Rica",
+      "San José"
+    ],
+    "Jamaica": [
+      "Independence Park",
+      "Kingston"
+    ],
+    "Guatemala": [
+      "Estadio Doroteo Guamuch Flores",
+      "Ciudad de Guatemala"
+    ],
+    "Trinidad y Tobago": [
+      "Estadio Hasely Crawford",
+      "Puerto España"
     ]
   }
 }

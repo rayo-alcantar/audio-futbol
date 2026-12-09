@@ -54,3 +54,185 @@ Italia,11,Giacomo Raspadori,DEL,78,DC
 Italia,17,Pio Esposito,DEL,76,EI
 Italia,19,Mattia Zaccagni,DEL,77,DC
 Italia,29,Federico Chiesa,DEL,76,DC
+Chile,1,Lawrence Vigouroux,POR,74,POR
+Chile,12,Brayan Cortés,POR,72,POR
+Chile,23,Christian Bravo,POR,66,POR
+Chile,2,Felipe Faúndez,DEF,68,LD
+Chile,3,Gabriel Suazo,DEF,74,LI
+Chile,4,Guillermo Maripán,DEF,74,CE
+Chile,5,Paulo Díaz,DEF,73,CE
+Chile,13,Benjamín Kuscevic,DEF,70,CE
+Chile,15,Iván Román,DEF,71,CE
+Chile,17,Jonathan Villagra,DEF,68,CE
+Chile,19,Diego Ulloa,DEF,67,LI
+Chile,6,Williams Alarcón,MED,71,MCD
+Chile,8,Vicente Pizarro,MED,73,MC
+Chile,14,Felipe Loyola,MED,72,MP
+Chile,16,Rodrigo Echeverría,MED,72,MC
+Chile,20,César Pérez,MED,69,MCD
+Chile,21,Felipe Méndez,MED,69,MC
+Chile,22,Agustín Arce,MED,66,MP
+Chile,24,Nils Reichmuth,MED,70,VD
+Chile,7,Lucas Cepeda,DEL,74,EI
+Chile,9,Ben Brereton,DEL,74,DC
+Chile,10,Darío Osorio,DEL,75,EI
+Chile,11,Maximiliano Gutiérrez,DEL,71,ED
+Chile,18,Clemente Montes,DEL,68,ED
+Chile,25,Emiliano Ramos,DEL,69,DC
+Chile,26,Gonzalo Tapia,DEL,70,ED
+Costa Rica,1,Patrick Sequeira,POR,68,POR
+Costa Rica,2,Aarón Cruz,POR,62,POR
+Costa Rica,3,Kevin Chamorro,POR,60,POR
+Costa Rica,4,Francisco Calvo,DEF,67,LD
+Costa Rica,5,Juan Pablo Vargas,DEF,65,CED
+Costa Rica,6,Jeyland Mitchell,DEF,65,CEI
+Costa Rica,7,Cristian Gamboa,DEF,63,LI
+Costa Rica,8,Ronald Matarrita,DEF,63,CE
+Costa Rica,9,Kendall Waston,DEF,63,CED
+Costa Rica,10,Haxzel Quirós,DEF,61,LD
+Costa Rica,11,Joseph Mora,DEF,61,LI
+Costa Rica,12,Carlos Martínez,DEF,59,CEI
+Costa Rica,13,Brandon Aguilera,MED,69,MCD
+Costa Rica,14,Randall Leal,MED,67,MC
+Costa Rica,15,Jewison Bennette,MED,67,MDR
+Costa Rica,16,Orlando Galo,MED,65,MI
+Costa Rica,17,Yeltsin Tejeda,MED,65,MP
+Costa Rica,18,Creichel Pérez,MED,63,VI
+Costa Rica,19,Celso Borges,MED,63,VD
+Costa Rica,20,Anthony Contreras,MED,63,MC
+Costa Rica,21,Manfred Ugalde,DEL,70,DC
+Costa Rica,22,Alonso Martínez,DEL,64,ED
+Costa Rica,23,Josimar Alcócer,DEL,60,EI
+Costa Rica,24,Warren Madrigal,DEL,58,DC
+Costa Rica,25,Shawn Johnson,DEL,56,SD
+Costa Rica,26,Jimmy Marín,DEL,56,ED
+Trinidad y Tobago,1,Marvin Phillip,POR,62,POR
+Trinidad y Tobago,2,Nicklas Frenderup,POR,60,POR
+Trinidad y Tobago,3,Denzil Smith,POR,54,POR
+Trinidad y Tobago,4,Aubrey David,DEF,61,LD
+Trinidad y Tobago,5,Alvin Jones,DEF,59,CED
+Trinidad y Tobago,6,Mekeil Williams,DEF,59,CEI
+Trinidad y Tobago,7,Daniel Phillips,DEF,57,LI
+Trinidad y Tobago,8,Triston Hodge,DEF,57,CE
+Trinidad y Tobago,9,Joevin Jones,DEF,57,CED
+Trinidad y Tobago,10,Justin Garcia,DEF,55,LD
+Trinidad y Tobago,11,Shackiel Henry,DEF,55,LI
+Trinidad y Tobago,12,Kareem Moses,DEF,53,CEI
+Trinidad y Tobago,13,Kevin Molino,MED,67,MCD
+Trinidad y Tobago,14,Ryan Telfer,MED,65,MC
+Trinidad y Tobago,15,Tyrese Spicer,MED,65,MDR
+Trinidad y Tobago,16,Duane Muckette,MED,63,MI
+Trinidad y Tobago,17,Real Gill,MED,63,MP
+Trinidad y Tobago,18,Andre Raymond,MED,61,VI
+Trinidad y Tobago,19,Dantaye Gilbert,MED,59,VD
+Trinidad y Tobago,20,Jomal Williams,MED,59,MC
+Trinidad y Tobago,21,Levi García,DEL,68,DC
+Trinidad y Tobago,22,Nathaniel James,DEL,62,ED
+Trinidad y Tobago,23,Kadeem Corbin,DEL,58,EI
+Trinidad y Tobago,24,Malcolm Shaw,DEL,56,DC
+Trinidad y Tobago,25,Isaiah Garcia,DEL,54,SD
+Trinidad y Tobago,26,Reon Moore,DEL,54,ED
+Venezuela,1,Rafael Romo,POR,72,POR
+Venezuela,2,Wuilker Faríñez,POR,72,POR
+Venezuela,3,Joel Graterol,POR,62,POR
+Venezuela,4,Nahuel Ferraresi,DEF,73,LD
+Venezuela,5,Yordan Osorio,DEF,71,CED
+Venezuela,6,Jon Aramburu,DEF,69,CEI
+Venezuela,7,Alexander González,DEF,69,LI
+Venezuela,8,Miguel Navarro,DEF,67,CE
+Venezuela,9,Jhon Chancellor,DEF,67,CED
+Venezuela,10,Carlos Vivas,DEF,67,LD
+Venezuela,11,Wilker Ángel,DEF,67,LI
+Venezuela,12,Mikel Villanueva,DEF,65,CEI
+Venezuela,13,Yangel Herrera,MED,79,MCD
+Venezuela,14,Jefferson Savarino,MED,79,MC
+Venezuela,15,Yeferson Soteldo,MED,77,MDR
+Venezuela,16,Tomás Rincón,MED,73,MI
+Venezuela,17,Cristian Cásseres,MED,73,MP
+Venezuela,18,Telasco Segovia,MED,73,VI
+Venezuela,19,Eduard Bello,MED,71,VD
+Venezuela,20,Junior Moreno,MED,69,MC
+Venezuela,21,Salomón Rondón,DEL,76,DC
+Venezuela,22,Josef Martínez,DEL,70,ED
+Venezuela,23,Darwin Machís,DEL,68,EI
+Venezuela,24,Jhonder Cádiz,DEL,68,DC
+Venezuela,25,David Martínez,DEL,66,SD
+Venezuela,26,Eric Ramírez,DEL,62,ED
+Guatemala,1,Nicholas Hagen,POR,66,POR
+Guatemala,2,Kenderson Navarro,POR,60,POR
+Guatemala,3,Jorge Moreno,POR,56,POR
+Guatemala,4,Aaron Herrera,DEF,63,LD
+Guatemala,5,Jorge Aparicio,DEF,61,CED
+Guatemala,6,Nicolás Samayoa,DEF,59,CEI
+Guatemala,7,Carlos Gallardo,DEF,59,LI
+Guatemala,8,Carlos Mejía,DEF,59,CE
+Guatemala,9,José Carlos Pinto,DEF,59,CED
+Guatemala,10,Stheven Robles,DEF,57,LD
+Guatemala,11,José Morales,DEF,55,LI
+Guatemala,12,Jonathan Franco,DEF,55,CEI
+Guatemala,13,Darwin Lom,MED,65,MCD
+Guatemala,14,Óscar Santis,MED,63,MC
+Guatemala,15,Rodrigo Saravia,MED,63,MDR
+Guatemala,16,Óscar Castellanos,MED,63,MI
+Guatemala,17,Marlon Ávila,MED,61,MP
+Guatemala,18,Olger Escobar,MED,61,VI
+Guatemala,19,José Rosales,MED,61,VD
+Guatemala,20,Rudy Muñoz,MED,61,MC
+Guatemala,21,Rubio Rubín,DEL,64,DC
+Guatemala,22,Antonio López,DEL,60,ED
+Guatemala,23,Arquímides Ordóñez,DEL,60,EI
+Guatemala,24,Pedro Altán,DEL,56,DC
+Guatemala,25,William Fajardo,DEL,60,SD
+Guatemala,26,Matthew Evans,DEL,58,ED
+Jamaica,1,Andre Blake,POR,76,POR
+Jamaica,2,Jahmali Waite,POR,62,POR
+Jamaica,3,Coniah Boyce-Clarke,POR,60,POR
+Jamaica,4,Ethan Pinnock,DEF,69,LD
+Jamaica,5,Amari'i Bell,DEF,65,CED
+Jamaica,6,Damion Lowe,DEF,65,CEI
+Jamaica,7,Di'Shon Bernard,DEF,65,LI
+Jamaica,8,Dexter Lembikisa,DEF,63,CE
+Jamaica,9,Greg Leigh,DEF,63,CED
+Jamaica,10,Michael Hector,DEF,63,LD
+Jamaica,11,Javain Brown,DEF,63,LI
+Jamaica,12,Joel Latibeaudiere,DEF,63,CEI
+Jamaica,13,Leon Bailey,MED,79,MCD
+Jamaica,14,Bobby Decordova-Reid,MED,75,MC
+Jamaica,15,Demarai Gray,MED,73,MDR
+Jamaica,16,Kasey Palmer,MED,69,MI
+Jamaica,17,Renaldo Cephas,MED,67,MP
+Jamaica,18,Karoy Anderson,MED,65,VI
+Jamaica,19,Jon Russell,MED,65,VD
+Jamaica,20,Peter-Lee Vassell,MED,65,MC
+Jamaica,21,Shamar Nicholson,DEL,66,DC
+Jamaica,22,Michail Antonio,DEL,64,ED
+Jamaica,23,Jamal Lowe,DEL,64,EI
+Jamaica,24,Rumarn Burrell,DEL,62,DC
+Jamaica,25,Cory Burke,DEL,60,SD
+Jamaica,26,Kemar Roofe,DEL,60,ED
+Bolivia,1,Carlos Lampe,POR,68,POR
+Bolivia,2,Guillermo Viscarra,POR,64,POR
+Bolivia,3,Rubén Cordano,POR,58,POR
+Bolivia,4,Luis Haquín,DEF,63,LD
+Bolivia,5,Roberto Fernández,DEF,61,CED
+Bolivia,6,Diego Medina,DEF,61,CEI
+Bolivia,7,José Sagredo,DEF,59,LI
+Bolivia,8,Adrián Jusino,DEF,59,CE
+Bolivia,9,Jairo Quinteros,DEF,59,CED
+Bolivia,10,Efraín Morales,DEF,59,LD
+Bolivia,11,Marcelo Suárez,DEF,57,LI
+Bolivia,12,Yomar Rocha,DEF,55,CEI
+Bolivia,13,Miguel Terceros,MED,73,MCD
+Bolivia,14,Ramiro Vaca,MED,69,MC
+Bolivia,15,Gabriel Villamil,MED,65,MDR
+Bolivia,16,Moisés Villarroel,MED,65,MI
+Bolivia,17,Leonel Justiniano,MED,65,MP
+Bolivia,18,Robson Matheus,MED,63,VI
+Bolivia,19,Héctor Cuéllar,MED,63,VD
+Bolivia,20,Boris Céspedes,MED,61,MC
+Bolivia,21,Marcelo Moreno,DEL,66,DC
+Bolivia,22,Carlos Terrazas,DEL,60,ED
+Bolivia,23,Bruno Miranda,DEL,60,EI
+Bolivia,24,Ervin Vaca,DEL,58,DC
+Bolivia,25,Enzo Monteiro,DEL,58,SD
+Bolivia,26,Rodrigo Ramallo,DEL,56,ED

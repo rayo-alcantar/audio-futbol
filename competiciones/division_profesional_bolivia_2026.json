@@ -1,0 +1,152 @@
+{
+  "id": "division_profesional_bolivia_2026",
+  "nombre": "División Profesional de Bolivia 2026",
+  "version_datos": "2026-11-29",
+  "nota": "16 clubes. Torneo largo con partidos de ida y vuelta que suman 30 fechas; el que consigue más puntos es el campeón. Bolívar, The Strongest, Always Ready y Blooming traen plantilla real; el resto usa plantilla de ejemplo hasta que agregues jugadores en datos/clubes/bolivia_clubes.csv.",
+  "equipos": [
+    {
+      "id": "bolivar",
+      "nombre": "Bolívar",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 71,
+      "estadio": "Estadio Hernando Siles",
+      "ciudad": "La Paz"
+    },
+    {
+      "id": "blooming",
+      "nombre": "Blooming",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio Ramón Aguilera Costas",
+      "ciudad": "Santa Cruz"
+    },
+    {
+      "id": "nacional_potosi",
+      "nombre": "Club Atlético Nacional Potosí",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio Víctor Agustín Hugarte",
+      "ciudad": "Potosí"
+    },
+    {
+      "id": "guabira",
+      "nombre": "Club Deportivo Guabirá",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio Gilberto Parada",
+      "ciudad": "Montero"
+    },
+    {
+      "id": "the_strongest",
+      "nombre": "The Strongest",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio Hernando Siles",
+      "ciudad": "La Paz"
+    },
+    {
+      "id": "oriente_petrolero",
+      "nombre": "Club Deportivo Oriente Petrolero",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 69,
+      "estadio": "Estadio Ramón Aguilera Costas",
+      "ciudad": "Santa Cruz"
+    },
+    {
+      "id": "always_ready",
+      "nombre": "Always Ready",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio Municipal de Villa Ingenio",
+      "ciudad": "El Alto"
+    },
+    {
+      "id": "san_antonio",
+      "nombre": "San Antonio Bulo Bulo",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 68,
+      "estadio": "Estadio Sudamericano Félix Capriles",
+      "ciudad": "Cochabamba"
+    },
+    {
+      "id": "universitario_de_vinto",
+      "nombre": "FC Universitario de Vinto",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 67,
+      "estadio": "Estadio Sudamericano Félix Capriles",
+      "ciudad": "Cochabamba"
+    },
+    {
+      "id": "a_b_b",
+      "nombre": "Academia Del Balompié Boliviano",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 66,
+      "estadio": "Estadio Municipal de Villa Ingenio",
+      "ciudad": "El Alto"
+    },
+    {
+      "id": "gv_san_jose",
+      "nombre": "Gualberto Villarroel San José",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 66,
+      "estadio": "Estadio Jesús Bermúdez",
+      "ciudad": "Oruro"
+    },
+    {
+      "id": "aurora",
+      "nombre": "Club Aurora",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 66,
+      "estadio": "Estadio Sudamericano Félix Capriles",
+      "ciudad": "Cochabamba"
+    },
+    {
+      "id": "real_potosi",
+      "nombre": "Real Potosí",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 67,
+      "estadio": "Estadio Víctor Agustín Hugarte",
+      "ciudad": "Potosí"
+    },
+    {
+      "id": "real_tomayapo",
+      "nombre": "Real Tomayapo",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 65,
+      "estadio": "Estadio IV Centenario",
+      "ciudad": "Tarija"
+    },
+    {
+      "id": "independiente_petrolero",
+      "nombre": "Club Independiente Petrolero",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 65,
+      "estadio": "Estadio Olímpico Patria",
+      "ciudad": "Sucre"
+    },
+    {
+      "id": "real_oruro",
+      "nombre": "Club Deportivo Totora Real Oruro",
+      "pais": "Bolivia",
+      "plantilla": [],
+      "nivel": 64,
+      "estadio": "Estadio Jesús Bermúdez",
+      "ciudad": "Oruro"
+    }
+  ]
+}
