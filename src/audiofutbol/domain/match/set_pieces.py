@@ -613,17 +613,17 @@ class SetPieceResolver:
         if wonder_goal and goal_type == "gol olímpico":
             self._speak(
                 f"¡Goooool! ¡GOL OLÍMPICO de {scorer.name}, de {self.state.team_name(team_idx)}! "
-                f"El balón entra directo desde el saque de esquina. Minuto {self.state.minute()}."
+                f"El balón entra directo desde el saque de esquina. Minuto {self.state.minute_text()}."
             )
         elif wonder_goal:
             self._speak(
                 f"¡Goooool! ¡Qué golazo de {scorer.name}, de {self.state.team_name(team_idx)}{suffix}! "
-                f"Minuto {self.state.minute()}.{assist_txt}"
+                f"Minuto {self.state.minute_text()}.{assist_txt}"
             )
         else:
             self._speak(
                 f"¡Goooool! {scorer.name}, de {self.state.team_name(team_idx)}{suffix}. "
-                f"Minuto {self.state.minute()}.{assist_txt}"
+                f"Minuto {self.state.minute_text()}.{assist_txt}"
             )
         self._announce_scoreboard()
         self.state.shift_momentum(3.5 if team_idx == 0 else -3.5)
@@ -799,7 +799,7 @@ class SetPieceResolver:
                 self.state.ball_carrier = rec
                 self._sfx("balon")
                 self._speak(
-                    f"El saque largo llega a {rec.name}. Ahora {ZONES_OWN[self.state.zone]}."
+                    f"El saque largo llega a {rec.name}. Ahora {self.state.place_own()}."
                 )
             else:
                 self._sfx("balon")
@@ -1283,7 +1283,13 @@ class SetPieceResolver:
             self.state.in_penalty_shootout = False
 
     # ------------------------------------------------------- Fouls & Cards
-    def foul(self, offender_team: int, zone_receiver: int, foul_type: str = "normal") -> None:
+    def foul(
+        self,
+        offender_team: int,
+        zone_receiver: int,
+        foul_type: str = "normal",
+        victim: Player | None = None,
+    ) -> None:
         receiver_team = 1 - offender_team
         self.state.fouls[offender_team] += 1
         heat_gain = {"normal": 7.5, "mano": 4.0, "tactica": 11.0, "barrida": 13.5}.get(
@@ -1294,9 +1300,11 @@ class SetPieceResolver:
         offender = self.state.pick_player(
             offender_team, {"DEF": 3.0, "MED": 2.5, "DEL": 1.0, "POR": 0.02}
         )
-        victim = self.state.pick_player(
-            receiver_team, {"DEL": 3.2, "MED": 3.2, "DEF": 1.4, "POR": 0.0}
-        )
+        carrier_known = victim is not None
+        if victim is None:
+            victim = self.state.pick_player(
+                receiver_team, {"DEL": 3.2, "MED": 3.2, "DEF": 1.4, "POR": 0.0}
+            )
         self._sfx("falta")
         self.state.lost_seconds += 5
         if offender_team == 0:
@@ -1336,7 +1344,8 @@ class SetPieceResolver:
             )
             self._speak(hard_phrase % (offender.name, offender_club))
         else:
-            self._speak(f"Falta de {offender.name}, de {offender_club}.")
+            tail = f" sobre {victim.name}, que llevaba el balón." if carrier_known else ""
+            self._speak(f"Falta de {offender.name}, de {offender_club}{tail}" if carrier_known else f"Falta de {offender.name}, de {offender_club}.")
 
         prob_y, prob_r = {
             "normal": (0.28, 0.005),

@@ -51,7 +51,8 @@ def _decode(raw: dict, *, ready: bool = False) -> Draft:
             draft: Draft = TeamDraft(**data, players=players, placements=placements)
         elif raw["tipo"] == "torneo":
             teams = tuple(TeamRef(**item) for item in _items(data, "teams", 64))
-            draft = TournamentDraft(**data, teams=teams)
+            slots = tuple(tuple(item) for item in _items(data, "group_slots", 64))
+            draft = TournamentDraft(**data, teams=teams, group_slots=slots)
         else:
             raise ValueError("El paquete no contiene un equipo ni un torneo.")
         if "id" not in data:
@@ -64,7 +65,14 @@ def _decode(raw: dict, *, ready: bool = False) -> Draft:
 
 
 def _encode(draft: Draft) -> dict:
-    return {"tipo": "equipo" if isinstance(draft, TeamDraft) else "torneo", "contenido": asdict(draft)}
+    content = asdict(draft)
+    if isinstance(draft, TournamentDraft):
+        # Keep files written without group options readable by earlier versions.
+        if draft.seeding == "azar":
+            content.pop("seeding")
+        if not draft.group_slots:
+            content.pop("group_slots")
+    return {"tipo": "equipo" if isinstance(draft, TeamDraft) else "torneo", "contenido": content}
 
 
 def _decode_json(blob: bytes) -> dict:
@@ -138,7 +146,9 @@ class CreationLibrary:
         cloned = {team.ref.key: replace(team, id=new_id()) for team in teams}
         if isinstance(draft, TournamentDraft):
             refs = tuple(cloned[ref.key].ref if ref.key in cloned else ref for ref in draft.teams)
-            copy = replace(draft, id=new_id(), teams=refs)
+            renamed = {old.key: new.key for old, new in zip(draft.teams, refs)}
+            slots = tuple((renamed.get(key, key), index) for key, index in draft.group_slots)
+            copy = replace(draft, id=new_id(), teams=refs, group_slots=slots)
         else:
             copy = replace(draft, id=new_id())
         imported = {team.id: team for team in cloned.values()}

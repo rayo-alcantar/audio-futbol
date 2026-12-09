@@ -68,6 +68,7 @@ SOUND_ALIASES: dict[str, list[str]] = {
     "casi": ["casi", "gasp", "uy", "near", "ooh", "oh"],
     "tribuna": ["tribuna", "ambiente", "ambience", "stadium", "estadio", "atmosphere"],
     "sorteo": ["sorteo", "draw", "bola"],
+    "volado": ["volado", "moneda", "coin", "toss"],
     "mover": ["mover", "cursor", "move", "tick", "select"],
     "aceptar": ["aceptar", "decide", "confirm", "enter", "ok"],
     "volver": ["volver", "cancel", "back"],
@@ -92,6 +93,7 @@ SOUND_FALLBACKS: dict[str, str] = {
     "chilena": "balon",
     "choque": "balon",
     "poste": "balon",
+    "volado": "sorteo",
 }
 
 MASTER_SFX_HEADROOM = 0.40

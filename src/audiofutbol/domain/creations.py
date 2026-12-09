@@ -14,6 +14,12 @@ SCHEMA_VERSION = 1
 KINDS = ("club", "seleccion")
 POSITION_MINIMUMS = {"POR": 2, "DEF": 3, "MED": 2, "DEL": 1}
 POSITION_LABELS = {"POR": "Porteros", "DEF": "Defensas", "MED": "Mediocampistas", "DEL": "Delanteros"}
+SEEDINGS = {
+    "azar": "Sorteo al azar",
+    "bombos": "Sorteo con bombos por nivel, separando equipos del mismo país",
+    "manual": "Grupos armados a mano",
+}
+GROUP_SIZE = 4
 
 
 def new_id() -> str:
@@ -195,6 +201,45 @@ class TournamentDraft:
     city: str = ""
     source: str = ""
     teams: tuple[TeamRef, ...] = ()
+    seeding: str = "azar"
+    group_slots: tuple[tuple[str, int], ...] = ()
+
+    def group_map(self) -> dict[str, int]:
+        """Group index (0 is group A) per participant key, ignoring entries of removed teams."""
+        keys = {ref.key for ref in self.teams}
+        return {key: index for key, index in self.group_slots if key in keys}
+
+    def _group_issues(self, ready: bool) -> list[str]:
+        if self.seeding not in SEEDINGS:
+            return ["La forma de armar los grupos no es válida."]
+        if self.format != "grupos":
+            if self.seeding != "azar" or self.group_slots:
+                return ["Los grupos solo existen en el formato de grupos y eliminatorias."]
+            return []
+        count = self.team_count // GROUP_SIZE if type(self.team_count) is int else 0
+        slots = self.group_slots
+        shape = (isinstance(slots, tuple) and all(
+            isinstance(item, tuple) and len(item) == 2 and isinstance(item[0], str)
+            and type(item[1]) is int and 0 <= item[1] < max(count, 1) for item in slots))
+        if not shape or len({key for key, _ in slots}) != len(slots):
+            return ["La asignación de grupos no es válida."]
+        if self.seeding != "manual" and slots:
+            return ["Hay grupos armados a mano, pero el sorteo no está en modo manual."]
+        errors: list[str] = []
+        assigned = self.group_map()
+        sizes = [0] * count
+        for index in assigned.values():
+            sizes[index] += 1
+        for index, size in enumerate(sizes):
+            if size > GROUP_SIZE:
+                errors.append(f"El grupo {chr(65 + index)} tiene más de {GROUP_SIZE} equipos.")
+        if ready and self.seeding == "manual":
+            missing = len(self.teams) - len(assigned)
+            if missing:
+                errors.append(f"Faltan {missing} equipos por asignar a un grupo.")
+            elif any(size != GROUP_SIZE for size in sizes):
+                errors.append(f"Cada grupo debe tener exactamente {GROUP_SIZE} equipos.")
+        return errors
 
     def issues(self, *, ready: bool = True) -> list[str]:
         errors: list[str] = []
@@ -231,7 +276,7 @@ class TournamentDraft:
             names.add(team_key(ref.name))
         if type(self.team_count) is int and (len(self.teams) > self.team_count or ready and len(self.teams) != self.team_count):
             errors.append(f"Selecciona {self.team_count} participantes. Tienes {len(self.teams)}.")
-        return errors
+        return errors + self._group_issues(ready)
 
 
 def playoff_sizes(team_count: int) -> tuple[int, ...]:

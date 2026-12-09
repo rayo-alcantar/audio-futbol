@@ -62,6 +62,7 @@ def run_creation_menu(ctx: GameContext) -> None:
                     "Puedes añadir jugadores uno por uno o importar el CSV de un solo equipo.",
                     "En Elegir dónde juega puedes proponer un cupo para probarlo en una competición existente.",
                     "Elige Torneo para definir las reglas y seleccionar equipos del catálogo o de tus borradores listos.",
+                    "En un torneo de grupos puedes sortearlos con bombos, armarlos a mano o aplicar una plantilla de formato.",
                     "Prueba el resultado en un partido o simula un torneo. Las pruebas no tocan las partidas oficiales.",
                     "Al exportar se crea un ZIP en Descargas. Puedes compartirlo o abrir el formulario de GitHub.",
                 ])

@@ -16,10 +16,12 @@ from audiofutbol.domain.competitions.club_tournaments import (
     LaLiga,
     Liga1Peru,
     LigaArgentina,
+    LigaBolivia,
     LigaMX,
     PremierLeague,
 )
 from audiofutbol.domain.competitions.nations_league import NationsLeague
+from audiofutbol.domain.competitions.copa_america import CopaAmerica
 from audiofutbol.domain.competitions.world_cup import WorldCup
 from audiofutbol.domain.competitions.world_career import WorldCareer
 
@@ -144,6 +146,17 @@ CLUB_COMPETITIONS: dict[str, ClubCompetitionSpec] = {
             "Sudamericana y los dos últimos descienden."
         ),
     ),
+    "liga_bolivia": ClubCompetitionSpec(
+        key="liga_bolivia",
+        title="División Profesional de Bolivia",
+        menu_label="División Profesional de Bolivia",
+        json_filename="division_profesional_bolivia_2026.json",
+        cls=LigaBolivia,
+        intro_text=(
+            "División Profesional de Bolivia 2026 con 16 clubes. Son 30 jornadas, todos contra "
+            "todos a ida y vuelta. No hay playoffs: el club que suma más puntos es el campeón."
+        ),
+    ),
     BrasileiraoA.KEY: ClubCompetitionSpec(
         key=BrasileiraoA.KEY,
         title=BrasileiraoA.TITLE,
@@ -176,6 +189,7 @@ SAVE_SLOTS: tuple[tuple[str, str], ...] = (
     (WorldCareer.KEY, WorldCareer.TITLE),
     (BrazilianCareer.KEY, f"{BrazilianCareer.TITLE}, guardado anterior"),
     ("mundial", "Mundial"),
+    (CopaAmerica.KEY, CopaAmerica.TITLE),
     ("liga", "Liga de Naciones"),
     ("champions", "Liga de Campeones"),
     ("libertadores", "Copa Libertadores"),
@@ -186,6 +200,7 @@ SAVE_SLOTS: tuple[tuple[str, str], ...] = (
     ("laliga", "LaLiga"),
     ("liga1", "Liga 1 de Perú"),
     ("liga_argentina", "Liga Profesional Argentina"),
+    ("liga_bolivia", "División Profesional de Bolivia"),
     (BrasileiraoA.KEY, CLUB_COMPETITIONS[BrasileiraoA.KEY].menu_label),
     (BrasileiraoB.KEY, CLUB_COMPETITIONS[BrasileiraoB.KEY].menu_label),
     ("copa_personalizada", "Copa personalizada"),
@@ -195,6 +210,7 @@ _CLASS_BY_TYPE: dict[str, type[Any]] = {
     WorldCareer.KEY: WorldCareer,
     BrazilianCareer.KEY: BrazilianCareer,
     "mundial": WorldCup,
+    CopaAmerica.KEY: CopaAmerica,
     "liga": NationsLeague,
     "champions": ChampionsLeague,
     "libertadores": CopaLibertadores,
@@ -205,6 +221,7 @@ _CLASS_BY_TYPE: dict[str, type[Any]] = {
     "laliga": LaLiga,
     "liga1": Liga1Peru,
     "liga_argentina": LigaArgentina,
+    "liga_bolivia": LigaBolivia,
     BrasileiraoA.KEY: BrasileiraoA,
     BrasileiraoB.KEY: BrasileiraoB,
     "copa_personalizada": CopaPersonalizada,

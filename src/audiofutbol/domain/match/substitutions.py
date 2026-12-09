@@ -749,5 +749,5 @@ class SubstitutionManager:
             if score[team_idx] > score[1 - team_idx] and self.state.roll(
                 0.05 / self.state.factor
             ):
-                self._speak(f"Minuto {self.state.minute()}.")
+                self._speak(f"Minuto {self.state.minute_text()}.")
                 self.waste_time(team_idx)

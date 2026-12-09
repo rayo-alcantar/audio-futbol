@@ -14,6 +14,7 @@ from audiofutbol.domain.competitions.career_market import CareerMarket, LedgerEn
 from audiofutbol.domain.competitions.career_match_log import MatchLog, build_match_log
 from audiofutbol.domain.competitions.career_squad import club_key, season_copy
 from audiofutbol.domain.competitions.career_transfer_desk import OPEN, TransferDesk
+from audiofutbol.domain.competitions.career_unlocks import CareerUnlocks
 from audiofutbol.domain.competitions.career_world_catalog import ClubSeed, DivisionLink, WorldLeagueSpec
 from audiofutbol.domain.competitions.career_world_draws import (
     A, B, C, bracket_order, brazilian_qualifiers, encode_draw, restore_draw, start_draws,
@@ -67,6 +68,7 @@ class WorldCareer(ManagerCareer):
     negotiations: TransferDesk = field(default_factory=TransferDesk)
     match_logs: list[MatchLog] = field(default_factory=list)
     substitution_plans: dict[str, list[ConditionalChange]] = field(default_factory=dict)
+    unlocks: CareerUnlocks = field(default_factory=CareerUnlocks)
 
     @classmethod
     def start(
@@ -209,10 +211,24 @@ class WorldCareer(ManagerCareer):
 
     def sale_offer(self, player: Player) -> tuple[Team, int] | None:
         spec = self.leagues[self.division]
-        names = dict.fromkeys(n for league in self.leagues.values() if league.country == spec.country
-                              for n in league.club_names)
-        domestic = [self.clubs[name] for name in names]
-        return self.market.offer_for_sale(player, self.club, domestic)
+        reach = self.unlocks.allowed_clubs(self)
+        if reach is None and self.unlocks.enabled:
+            names = dict.fromkeys(n for league in self.leagues.values() for n in league.club_names)
+        elif reach is not None:
+            names = dict.fromkeys(n for league in self.leagues.values() for n in league.club_names if n in reach)
+        else:
+            names = dict.fromkeys(n for league in self.leagues.values() if league.country == spec.country
+                                  for n in league.club_names)
+        return self.market.offer_for_sale(player, self.club, [self.clubs[name] for name in names])
+
+    def buy(self, seller: Team, player: Player, bid: int, *, accept_counter: bool = False) -> tuple[str, int]:
+        self.unlocks.check_reach(self, seller)
+        return super().buy(seller, player, bid, accept_counter=accept_counter)
+
+    def _on_title(self, tournament: ClubTournament) -> None:
+        kind = self.unlocks.title_kind(self, tournament.KEY)
+        for message in self.unlocks.record(self.year, self.managed, tournament.TITLE, kind):
+            self.notify(message)
 
     def prepare_round(self, fixture: CareerRound) -> None:
         super().prepare_round(fixture)
@@ -370,6 +386,7 @@ class WorldCareer(ManagerCareer):
             "fitness": self.fitness.to_dict(), "negotiations": self.negotiations.to_dict(),
             "match_logs": [asdict(log) for log in self.match_logs],
             "substitution_plans": {name: [asdict(r) for r in rules] for name, rules in self.substitution_plans.items()},
+            **({"unlocks": self.unlocks.to_dict()} if self.unlocks.enabled or self.unlocks.titles else {}),
         }
 
     @classmethod
@@ -406,4 +423,5 @@ class WorldCareer(ManagerCareer):
             match_logs=[MatchLog(**row) for row in data.get("match_logs", [])][-200:],
             substitution_plans={name: [ConditionalChange(**r) for r in rules]
                                 for name, rules in data.get("substitution_plans", {}).items()},
+            unlocks=CareerUnlocks.from_dict(data.get("unlocks", {})),
         )

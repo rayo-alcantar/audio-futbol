@@ -2,10 +2,20 @@
 
 from __future__ import annotations
 
+import random
+
+from audiofutbol.data.club_pool import fresh_copy
+from audiofutbol.domain.competitions.copa_america import (
+    FIELD_SIZE, CopaAmerica, official_field,
+)
 from audiofutbol.domain.competitions.world_cup import GROUP_LETTERS, WorldCup
+from audiofutbol.domain.models import Team
 from audiofutbol.scenes.base import GameContext
+from audiofutbol.scenes.ceremony import run_trophy_ceremony
 from audiofutbol.scenes.creation_preview import simulate_preview
-from audiofutbol.scenes.customize import choose_national_field
+from audiofutbol.scenes.customize import (
+    choose_national_field, choose_size, pick_participants,
+)
 from audiofutbol.scenes.match_scene import run_tournament_match
 from audiofutbol.ui.widgets import squad_lines
 
@@ -21,7 +31,7 @@ def _finish_world_cup(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
     else:
         ctx.audio.play_menu_music()
     ctx.ui.speak(
-        (f"¡{champ.name} es campeón de {wc.TITLE}! " if preview else f"¡{champ.name} es campeón del mundo! ")
+        (f"¡{champ.name} es campeón de {wc.TITLE}! " if preview else f"¡{champ.name} es campeón {wc.CHAMPION_OF}! ")
         + f"Subcampeón: {runner_up.name}. "
         f"Tercer lugar: {third.name}."
     )
@@ -29,13 +39,21 @@ def _finish_world_cup(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
     if top:
         ctx.ui.speak("Máximo goleador: " + top[0])
     if champ is wc.user_team:
-        ctx.ui.speak("¡Enhorabuena, has ganado el Mundial!")
+        ctx.ui.speak(f"¡Enhorabuena, has ganado {wc.NAME_EL}!")
     elif runner_up is wc.user_team:
-        ctx.ui.speak(f"{wc.user_team.name} termina como subcampeón del mundo.")
+        ctx.ui.speak(f"{wc.user_team.name} termina como subcampeón {wc.CHAMPION_OF}.")
     if not preview:
-        ctx.saves.delete(WorldCup.KEY)
+        run_trophy_ceremony(
+            ctx,
+            title=wc.TITLE,
+            champion=champ.name,
+            runner_up=runner_up.name,
+            third=third.name,
+            user_name=wc.user_team.name,
+        )
+        ctx.saves.delete(wc.KEY)
     ctx.ui.reader(
-        "Resumen final del Mundial",
+        f"Resumen final {wc.NAME_DE}",
         [
             f"Campeón: {champ.name}",
             f"Subcampeón: {runner_up.name}",
@@ -68,7 +86,7 @@ def run_world_cup_hub(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
             ops.append(f"Simular: {phase}")
             actions.append("sim_fase")
         if idx is None or preview:
-            ops.append("Simular hasta el final del torneo" if preview else "Simular hasta el final del Mundial")
+            ops.append("Simular hasta el final del torneo" if preview else f"Simular hasta el final {wc.NAME_DE}")
             actions.append("sim_todo")
 
         if wc.phases[wc.phase_idx][1] == "g" or not wc.user_eliminated:
@@ -158,7 +176,7 @@ def run_world_cup_hub(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
                 if r is not None:
                     ctx.ui.reader(seen[r], wc.results_lines(seen[r]))
         elif act == "sorteo":
-            ctx.ui.reader("Sorteo del Mundial", wc.draw_lines)
+            ctx.ui.reader(f"Sorteo {wc.NAME_DE}", wc.draw_lines)
         elif act == "goleadores":
             ctx.ui.reader(
                 "Goleadores del torneo",
@@ -174,7 +192,7 @@ def run_world_cup_hub(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
         elif act == "guardar":
             if preview:
                 return
-            if ctx.saves.save(WorldCup.KEY, wc):
+            if ctx.saves.save(wc.KEY, wc):
                 ctx.ui.speak("Partida guardada.")
             else:
                 ctx.ui.speak("No se pudo guardar la partida.")
@@ -201,6 +219,72 @@ def start_new_world_cup(ctx: GameContext) -> None:
 def continue_world_cup(ctx: GameContext) -> None:
     loaded = ctx.saves.load(WorldCup.KEY)
     if not isinstance(loaded, WorldCup):
+        ctx.ui.speak("No se pudo cargar la partida guardada.")
+        return
+    run_world_cup_hub(ctx, loaded)
+
+
+def _copa_america_field(ctx: GameContext) -> tuple[list[Team], Team] | None:
+    """Official 16-team field (10 CONMEBOL + 6 guests) or a custom field of 8 or 16."""
+    pool = ctx.national_teams + ctx.extra_national_teams
+    mode = ctx.ui.menu(
+        "Copa América",
+        [
+            "Oficial, 10 selecciones de Conmebol y 6 invitadas",
+            "Personalizado, eliges cuántas y cuáles selecciones",
+        ],
+    )
+    if mode is None:
+        return None
+    if mode == 0:
+        teams, missing = official_field(pool)
+        if len(teams) < FIELD_SIZE:
+            ctx.ui.speak("No hay suficientes selecciones cargadas para la Copa América.")
+            return None
+        if missing:
+            ctx.ui.speak(
+                "No se encontraron estas selecciones y se reemplazaron por otras: "
+                + ", ".join(missing) + "."
+            )
+        copies = [fresh_copy(t) for t in teams]
+        user = ctx.ui.choose_team("Elige tu selección. Copa América", copies)
+        if user is None:
+            return None
+        random.shuffle(copies)
+        return copies, user
+    sizes = [n for n in (8, 16) if n <= len(pool)]
+    size = choose_size(ctx, sizes, "selecciones")
+    if size is None:
+        return None
+    chosen = pick_participants(ctx, pool, size, "una selección", use_country=False)
+    if chosen is None:
+        return None
+    user = ctx.ui.choose_team("Elige tu selección", chosen)
+    if user is None:
+        return None
+    random.shuffle(chosen)
+    return chosen, user
+
+
+def start_new_copa_america(ctx: GameContext) -> None:
+    field = _copa_america_field(ctx)
+    if field is None:
+        return
+    teams, user_team = field
+    ctx.ui.speak(f"Copa América de {len(teams)} selecciones. Se hace el sorteo.")
+    ctx.audio.play_sfx("sorteo")
+    cup = CopaAmerica(teams, user_team)
+    grp = cup.group_of(user_team)
+    if grp:
+        rivals = ", ".join(t.name for t in grp if t is not user_team)
+        letter = GROUP_LETTERS[cup.groups.index(grp)]
+        ctx.ui.speak(f"{user_team.name} queda en el grupo {letter}, con {rivals}.")
+    run_world_cup_hub(ctx, cup)
+
+
+def continue_copa_america(ctx: GameContext) -> None:
+    loaded = ctx.saves.load(CopaAmerica.KEY)
+    if not isinstance(loaded, CopaAmerica):
         ctx.ui.speak("No se pudo cargar la partida guardada.")
         return
     run_world_cup_hub(ctx, loaded)

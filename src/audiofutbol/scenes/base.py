@@ -41,6 +41,9 @@ class GameContext:
             var_enabled=self.config.var,
             shot_notice_enabled=self.config.aviso_tiros,
             crowd_volume=self.config.vol_ambiente,
+            ceremonies_enabled=self.config.ceremonias,
+            detailed_position=self.config.posicion_detallada,
+            marker_callouts=self.config.marcaje_anunciado,
         )
 
     def save_config(self) -> None:

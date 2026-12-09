@@ -67,8 +67,12 @@ def search_players(career, filters: RecruitmentFilter) -> list[tuple[Team, Playe
         names = career.clubs
     name, club = club_key(filters.name), club_key(filters.club)
     taken = {club_key(p.name) for p in career.club.players}
+    unlocks = getattr(career, "unlocks", None)
+    reach = unlocks.allowed_clubs(career) if unlocks is not None else None
     candidates = []
     for seller_name in names:
+        if reach is not None and seller_name not in reach:
+            continue
         seller = career.clubs[seller_name]
         if seller is career.club or len(seller.players) <= MIN_SQUAD or club not in club_key(seller.name):
             continue

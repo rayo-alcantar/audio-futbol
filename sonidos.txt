@@ -49,3 +49,4 @@ sorteo = menu_seleccionar
 mover = menu_mover
 aceptar = menu_aceptar
 volver = menu_error
+volado = efecto_moneda

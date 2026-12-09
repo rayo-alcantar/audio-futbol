@@ -93,6 +93,7 @@ class TransferDesk:
             raise ValueError("El vendedor debe ser otro club.")
         if not 0 < amount <= career.market.balance:
             raise ValueError("La oferta debe estar dentro de tu presupuesto.")
+        career.unlocks.check_reach(career, seller)
         return self._add(career, seller, career.club, player, amount, "pending")
 
     def counter(self, career: WorldCareer, talk: TransferTalk, amount: int) -> None:
@@ -169,7 +170,10 @@ class TransferDesk:
     def _make_offer(self, career: WorldCareer, rng: Random) -> None:
         # Domestic clubs know the league well; interest still needs a real squad need and budget.
         country = career.leagues[career.division].country
-        candidates = [t for t in career.clubs.values() if t is not career.club and t.country == country]
+        reach = career.unlocks.allowed_clubs(career)
+        candidates = [t for t in career.clubs.values() if t is not career.club and (
+            t.country == country if not career.unlocks.enabled
+            else reach is None or t.name in reach)]
         players = rng.sample(career.club.players, len(career.club.players))
         for player in players:
             if (not can_release(career.club, player)

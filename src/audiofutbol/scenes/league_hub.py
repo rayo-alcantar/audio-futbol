@@ -9,6 +9,7 @@ from audiofutbol.domain.competitions.club_tournaments import CopaPersonalizada
 from audiofutbol.domain.competitions.nations_league import NationsLeague
 from audiofutbol.domain.models import Team
 from audiofutbol.scenes.base import GameContext
+from audiofutbol.scenes.ceremony import run_trophy_ceremony
 from audiofutbol.scenes.creation_preview import simulate_preview
 from audiofutbol.scenes.customize import (
     choose_national_field,
@@ -43,6 +44,14 @@ def _finish_league(ctx: GameContext, tournament: NationsLeague, *, preview: bool
     elif tournament.runner_up is tournament.user_team:
         ctx.ui.speak(
             f"{tournament.user_team.name} termina como subcampeón de la {tournament.TITLE}."
+        )
+    if not preview:
+        run_trophy_ceremony(
+            ctx,
+            title=tournament.TITLE,
+            champion=tournament.champion.name,
+            runner_up=tournament.runner_up.name,
+            user_name=tournament.user_team.name,
         )
     outcomes = tournament.final_summary_lines()
     for line in outcomes:

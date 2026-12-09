@@ -221,3 +221,27 @@ def test_options_accessibility_updates_and_rules_reader(tmp_path: Path) -> None:
     spoken = [msg for msg, _ in backend.spoken]
     assert any("Motor de voz activo:" in msg or "DLL de NVDA" in msg for msg in spoken)
     assert any(REGLAS[0] in msg for msg in spoken)
+
+
+def test_options_match_submenu_toggles_detailed_position_and_marker_callouts(tmp_path: Path) -> None:
+    keys = [
+        (pygame.K_DOWN, ""),
+        (pygame.K_RETURN, "\r"),
+        # Ceremonias es la quinta opción: cinco veces abajo llega a la posición detallada.
+        *[(pygame.K_DOWN, "")] * 5,
+        (pygame.K_RETURN, "\r"),
+        (pygame.K_DOWN, ""),
+        (pygame.K_RETURN, "\r"),
+        (pygame.K_ESCAPE, ""),
+        (pygame.K_ESCAPE, ""),
+    ]
+    ctx, backend, menus = _make_options_context(tmp_path, keys)
+    assert ctx.config.posicion_detallada is True and ctx.config.marcaje_anunciado is True
+    run_options_menu(ctx)
+
+    assert ctx.config.posicion_detallada is False
+    assert ctx.config.marcaje_anunciado is False
+    assert any("Posición detallada del balón" in item for item in menus[1][1])
+    assert any("Aviso de quién te marca" in item for item in menus[1][1])
+    reloaded = GameConfig.load(ctx.paths.config_file)
+    assert reloaded.posicion_detallada is False and reloaded.marcaje_anunciado is False

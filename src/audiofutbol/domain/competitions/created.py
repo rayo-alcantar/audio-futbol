@@ -8,6 +8,9 @@ from audiofutbol.domain.competitions.brasileirao import BrasileiraoB
 from audiofutbol.domain.competitions.club_tournaments import (
     ChampionsLeague, ClubTournament, Liga1Peru, LigaMX,
 )
+from audiofutbol.domain.competitions.group_draw import (
+    draw_seeded_groups, group_letter, groups_from_assignment,
+)
 from audiofutbol.domain.competitions.nations_league import NationsLeague
 from audiofutbol.domain.competitions.scheduling import build_circle_schedule
 from audiofutbol.domain.competitions.world_cup import WorldCup
@@ -39,11 +42,10 @@ class CreatedTournament(ClubTournament):
         self.away_goals_rule = draft.away_goals
         self.final_venue = (draft.stadium, draft.city)
         if draft.format == "grupos":
-            pool = random.sample(self.teams, len(self.teams))
-            self.groups = [pool[i:i+4] for i in range(0, len(pool), 4)]
+            self.groups = self._draw_groups(draft)
             for i, group in enumerate(self.groups):
                 for team in group:
-                    team.group = chr(ord("A") + i)
+                    team.group = group_letter(i)
         else:
             self.groups = [self.teams]
         self.rounds_count = 0
@@ -71,6 +73,16 @@ class CreatedTournament(ClubTournament):
             self.steps.extend([("ida", stage), ("vuelta", stage)] if legs == 2 else [("unico", stage)])
             stage //= 2
         self._prepare_step()
+
+    def _draw_groups(self, draft: TournamentDraft) -> list[list[Team]]:
+        """Random (default), seeded by pots, or the manual assignment saved in the draft."""
+        if draft.seeding == "manual":
+            slots = draft.group_map()
+            return groups_from_assignment(self.teams, [slots.get(ref.key) for ref in draft.teams])
+        if draft.seeding == "bombos":
+            return draw_seeded_groups(self.teams, random.Random())
+        pool = random.sample(self.teams, len(self.teams))
+        return [pool[i:i + 4] for i in range(0, len(pool), 4)]
 
     def zone_label(self, rank: int, finished: bool) -> str:
         places = 2 if self.draft.format == "grupos" else self.draft.advance

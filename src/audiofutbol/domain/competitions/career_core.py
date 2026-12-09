@@ -106,6 +106,9 @@ class ManagerCareer:
     def _manager_result(self, fixture: CareerRound, goals_for: int, goals_against: int) -> None:
         pass
 
+    def _on_title(self, tournament: ClubTournament) -> None:
+        """Called after the manager's club wins a competition; careers may react to it."""
+
     def _prize(self, tournament: ClubTournament) -> int:
         return 2_500_000 if tournament.KEY == self.division else 4_000_000
 
@@ -183,6 +186,7 @@ class ManagerCareer:
             prize = self._prize(tournament)
             self.market.post(self.year, self.day, f"Premio por ganar {tournament.TITLE}", prize)
             self.notify(f"Ganaste {tournament.TITLE}. El premio se abonó al presupuesto.")
+            self._on_title(tournament)
         if self.finished:
             self.notify("La temporada terminó. Abrió el mercado entre temporadas." if self.employed else
                         "La temporada terminó. Puedes buscar un puesto en otras ligas desde Oficina.")

@@ -13,6 +13,7 @@ from audiofutbol.domain.competitions.world_career import WorldCareer
 from audiofutbol.domain.models import POSITION_NAMES_ES
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.career_management import MenuAction, money, open_menu
+from audiofutbol.scenes.career_unlocks_ui import run_unlocks_menu, unlocks_label
 from audiofutbol.scenes.world_career_ui import _pick, choose_world_league
 from audiofutbol.ui.text_entry import text_entry
 
@@ -66,6 +67,8 @@ def _results(ctx: GameContext, career: WorldCareer, filters: RecruitmentFilter, 
     candidates = search_players(career, filters)
     if not candidates:
         ctx.ui.speak("No encontré jugadores con estos filtros.")
+        if hint := career.unlocks.lock_hint():
+            ctx.ui.speak(hint)
         return
     shown = candidates[:180]
     label = f"{len(candidates)} resultados"
@@ -244,6 +247,7 @@ def run_world_market(ctx: GameContext, career: WorldCareer, changed: Callable[[]
             (f"Negociaciones: {active} abiertas", lambda: _desk(ctx, career, changed)),
             ("Avanzar días hasta novedades", lambda: transfer_wait(ctx, career, changed)),
             ("Dinero y movimientos", lambda: finances(ctx, career)),
+            (unlocks_label(career), lambda: run_unlocks_menu(ctx, career, changed)),
         ], cursor)
         if idx is None:
             return

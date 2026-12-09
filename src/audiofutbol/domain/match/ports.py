@@ -17,6 +17,9 @@ class MatchSettings:
     var_enabled: bool = True
     shot_notice_enabled: bool = True
     crowd_volume: float = 0.35
+    ceremonies_enabled: bool = False
+    detailed_position: bool = False
+    marker_callouts: bool = False
 
 
 class MatchIO(Protocol):

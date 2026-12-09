@@ -23,6 +23,10 @@ class WorldCup:
 
     KEY = "mundial"
     TITLE = "Mundial"
+    # Spoken phrases; subclasses (e.g. Copa América) override them.
+    NAME_DE = "del Mundial"
+    NAME_EL = "el Mundial"
+    CHAMPION_OF = "del mundo"
     ROUND_NAMES: dict[int, str] = {
         32: "Dieciseisavos de final",
         16: "Octavos de final",

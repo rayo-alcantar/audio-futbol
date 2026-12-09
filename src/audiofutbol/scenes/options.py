@@ -54,6 +54,34 @@ def _shot_notice_text(enabled: bool) -> str:
     return f"Aviso de tiros a puerta después de cada disparo: {'activado' if enabled else 'desactivado'}"
 
 
+def _ceremonies_text(enabled: bool) -> str:
+    status = (
+        "activadas, con salida al campo, sorteo con moneda, entrega del trofeo y vuelta olímpica; "
+        "Escape las omite mientras suenan"
+        if enabled
+        else "desactivadas"
+    )
+    return f"Ceremonias del partido: {status}"
+
+
+def _position_text(enabled: bool) -> str:
+    status = (
+        "activada, dice si el balón está en la media luna, antes del círculo central o en tu mitad"
+        if enabled
+        else "desactivada, solo dice la zona general; la tecla P siempre da el detalle"
+    )
+    return f"Posición detallada del balón: {status}"
+
+
+def _marker_text(enabled: bool) -> str:
+    status = (
+        "activado, el rival que sale a marcarte dice su nombre y su puesto"
+        if enabled
+        else "desactivado"
+    )
+    return f"Aviso de quién te marca: {status}"
+
+
 def _braille_text(enabled: bool) -> str:
     return f"Salida a línea Braille con NVDA: {'activada' if enabled else 'desactivada'}"
 
@@ -192,6 +220,18 @@ def _run_match_options(ctx: GameContext) -> None:
         cfg.gol_visitante = not cfg.gol_visitante
         return _away_goals_text(cfg.gol_visitante)
 
+    def toggle_ceremonies(_delta: int) -> str:
+        cfg.ceremonias = not cfg.ceremonias
+        return _ceremonies_text(cfg.ceremonias)
+
+    def toggle_position(_delta: int) -> str:
+        cfg.posicion_detallada = not cfg.posicion_detallada
+        return _position_text(cfg.posicion_detallada)
+
+    def toggle_marker(_delta: int) -> str:
+        cfg.marcaje_anunciado = not cfg.marcaje_anunciado
+        return _marker_text(cfg.marcaje_anunciado)
+
     entries = [
         _OptionItem(label=lambda: _pace_text(cfg.turno_seg), on_adjust=adjust_pace),
         _OptionItem(label=lambda: _var_text(cfg.var), on_adjust=toggle_var),
@@ -202,6 +242,18 @@ def _run_match_options(ctx: GameContext) -> None:
         _OptionItem(
             label=lambda: _away_goals_text(cfg.gol_visitante),
             on_adjust=toggle_away_goals,
+        ),
+        _OptionItem(
+            label=lambda: _ceremonies_text(cfg.ceremonias),
+            on_adjust=toggle_ceremonies,
+        ),
+        _OptionItem(
+            label=lambda: _position_text(cfg.posicion_detallada),
+            on_adjust=toggle_position,
+        ),
+        _OptionItem(
+            label=lambda: _marker_text(cfg.marcaje_anunciado),
+            on_adjust=toggle_marker,
         ),
     ]
     _run_section_menu(

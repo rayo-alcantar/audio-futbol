@@ -812,6 +812,17 @@ class LigaArgentina(DoubleRoundRobin):
         return ""
 
 
+class LigaBolivia(DoubleRoundRobin):
+    """División Profesional de Bolivia 2026: 16 clubs, double round-robin (30 matchdays), no playoffs.
+
+    The champion is the club with the most points after the last matchday. No qualification
+    or relegation zones are announced because the data file does not define any.
+    """
+
+    KEY = "liga_bolivia"
+    TITLE = "División Profesional de Bolivia"
+
+
 class Liga1Peru(LigaMX):
     """Liga 1 de Perú 2026: 18 clubs, Apertura (17) + Clausura (17, local/visita invertidos),
     tabla acumulada y playoffs por el título entre ganadores de torneo y mejores del acumulado."""

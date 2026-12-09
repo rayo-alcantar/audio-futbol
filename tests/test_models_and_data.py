@@ -70,6 +70,7 @@ def test_load_all_competition_jsons() -> None:
         ("laliga_2026_27.json", 20),
         ("liga1_peru_2026.json", 18),
         ("liga_argentina_2025.json", 20),
+        ("division_profesional_bolivia_2026.json", 16),
         ("clubes_europa_extra.json", 27),
     ):
         data, eqs = load_competition_data(paths, filename)
@@ -96,7 +97,7 @@ def test_club_pool_and_extra_national_teams() -> None:
     paths = AppPaths.detect()
     extra = load_extra_national_teams(paths)
     extra_names = {t.name for t in extra}
-    assert {"Perú", "Italia"}.issubset(extra_names)
+    assert {"Perú", "Italia", "Chile"}.issubset(extra_names)
 
     pool = build_club_pool(paths)
     assert len(pool) >= 183

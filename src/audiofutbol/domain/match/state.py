@@ -25,6 +25,13 @@ from audiofutbol.domain.formations import (
     scheme_slot_codes,
     side_of,
 )
+from audiofutbol.domain.match.field_position import (
+    KICKOFF,
+    LANE_TO_SIDE,
+    MARKER_WEIGHTS,
+    marker_line,
+    place_text,
+)
 from audiofutbol.domain.match.ports import MatchSettings
 from audiofutbol.domain.models import POSITION_ORDER, MatchResult, Player, Team
 
@@ -338,7 +345,13 @@ class MatchState:
 
         self.turn: int = 0
         self.possession: int = 0
-        self.zone: int = 1
+        self._zone: int = 1
+        self.depth: int = KICKOFF  # Kickoff is taken at the center circle.
+        self._pos_rng = random.Random(0x5EED)  # Own stream: wording never alters match results.
+        self.current_marker: Player | None = None
+        self._marker_key: tuple[int, int, int] | None = None
+        self._marker_turn: int = -10
+        self._drift_key: tuple[int, int] | None = None
         self.lane: int = 0  # -1 left wing, 0 center, +1 right wing
         self.ball_carrier: Player | None = None
         self.knockout = knockout
@@ -353,10 +366,18 @@ class MatchState:
         self.factor = 120 // self.turn_seconds
         self.goal_factor = {1: 1.15, 2: 0.62, 4: 0.38}[self.factor]
         self.total_turns = 45 * self.factor
-        self.halftime_turn = 22 * self.factor
+        # The half ends at exactly 45:00 of game time (22 for 120-second turns, which cannot
+        # land on 45:00; those turns are only used by simulated matches).
+        self.halftime_turn = (45 * 60) // self.turn_seconds
 
         self.lost_seconds: float = 0.0
         self.wasted_seconds: float = 0.0
+        # Real seconds the user left a live-ball decision open without pausing.
+        self.idle_seconds: float = 0.0
+        # Turns of added time already played; the clock restarts from 45:00 / 90:00.
+        self.clock_offset_turns: int = 0
+        # 45 or 90 while that half's added time is being played, otherwise None.
+        self.added_base: int | None = None
         self.time_waste_by_player: dict[int, int] = {}
         self.time_waste_by_team: list[int] = [0, 0]
         self.last_time_waste_turn: dict[int, int] = {}
@@ -383,8 +404,98 @@ class MatchState:
     def team_name(self, team_idx: int) -> str:
         return self.teams[team_idx].name
 
+    def clock_seconds(self) -> int:
+        """Game-clock seconds, restarting from 45:00 / 90:00 after each added time."""
+        return max(0, self.turn - self.clock_offset_turns) * self.turn_seconds
+
     def minute(self) -> int:
-        return int(self.turn * self.turn_seconds / 60)
+        minute = self.clock_seconds() // 60
+        if self.added_base is not None:
+            return min(minute, self.added_base)
+        return minute
+
+    def minute_text(self) -> str:
+        """Spoken minute; during added time it reads like the board: '45 más 2'."""
+        if self.added_base is None:
+            return str(self.minute())
+        extra = self.clock_seconds() // 60 - self.added_base + 1
+        return f"{self.added_base} más {max(1, extra)}"
+
+    @property
+    def zone(self) -> int:
+        return self._zone
+
+    @zone.setter
+    def zone(self, value: int) -> None:
+        value = int(value)
+        old, self._zone = self._zone, value
+        if value > old:  # Entered the zone from behind.
+            self.depth = self._pos_rng.choice((0, 0, 1))
+        elif value < old:  # Entered the zone from the front.
+            self.depth = self._pos_rng.choice((1, 2, 2))
+
+    def drift_depth(self) -> None:
+        """While one team keeps the ball in one zone, let it move a little inside it."""
+        key = (self.possession, self._zone)
+        if key == self._drift_key:
+            roll = self._pos_rng.random()
+            if roll < 0.40:
+                self.depth = min(2, self.depth + 1)
+            elif roll < 0.55:
+                self.depth = min(2, max(0, self.depth - 1))
+        self._drift_key = key
+
+    def place_own(self, detailed: bool | None = None) -> str:
+        """Where the user's team has the ball; coarse unless the detailed option is on."""
+        if self.settings.detailed_position if detailed is None else detailed:
+            return place_text(0, self._zone, self.depth)
+        return ZONES_OWN[self._zone]
+
+    def place_rival(self, detailed: bool | None = None) -> str:
+        """Where the rival has the ball, from the user's point of view."""
+        if self.settings.detailed_position if detailed is None else detailed:
+            return place_text(1, self._zone, self.depth)
+        return ZONES_RIVAL[self._zone]
+
+    def update_marker(self) -> tuple[Player | None, bool]:
+        """Return the rival marking the user's ball carrier and whether it is a new marker."""
+        carrier = self.ball_carrier
+        key = (id(carrier), self._zone, self.lane)
+        marker = self.current_marker
+        if (
+            marker is not None
+            and marker in self.xi[1]
+            and id(marker) not in self.injured
+            and key == self._marker_key
+            and 0 <= self.turn - self._marker_turn <= 1
+        ):
+            self._marker_turn = self.turn
+            return marker, False
+        pool = [
+            p
+            for p in self.xi[1]
+            if self.player_role(p) != "POR" and id(p) not in self.injured
+        ]
+        if not pool:
+            self.current_marker = None
+            return None, False
+        base = MARKER_WEIGHTS[self._zone]
+        side = LANE_TO_SIDE[self.lane]
+        weights = [
+            max(base.get(self.player_role(p), 0.5), 0.05)
+            * (3.0 if self.side_from_user(1, p) == side else 1.0)
+            for p in pool
+        ]
+        chosen = self._pos_rng.choices(pool, weights=weights)[0]
+        is_new = chosen is not marker
+        self.current_marker = chosen
+        self._marker_key, self._marker_turn = key, self.turn
+        return chosen, is_new
+
+    def marker_text(self, marker: Player, is_new: bool) -> str:
+        return marker_line(
+            marker.name, self.slot_text(marker), self._zone, is_new, self._pos_rng.randrange(6)
+        )
 
     def lane_text(self) -> str:
         return LANES_ES[self.lane]
@@ -473,7 +584,7 @@ class MatchState:
         """Return structured status lines for the live match context reader (key N)."""
         pending = " Cambio pedido al cuarto árbitro." if self.pending_substitution else ""
         lines = [
-            f"Minuto {self.minute()}. Marcador: {self.scoreboard_text()}.",
+            f"Minuto {self.minute_text()}. Marcador: {self.scoreboard_text()}.",
             (
                 f"Tu equipo ({self.team_name(0)}): esquema {self.scheme_label(0)}, "
                 f"mentalidad {MENTALITY_NAMES[self.mentality(0)]}, "
@@ -1021,9 +1132,11 @@ class MatchState:
         zone: int,
         lane: int | None = None,
         carrier: Player | None = None,
+        depth: int | None = None,
     ) -> None:
         self.possession = team_idx
         self.zone = max(0, min(3, zone))
+        self.depth = self._pos_rng.randrange(3) if depth is None else depth
         if lane is not None:
             self.lane = max(-1, min(1, lane))
         else:
@@ -1109,7 +1222,7 @@ class MatchState:
     def hud_status(self) -> str:
         tactic_lbl = TACTIC_PROFILES[self.tactic]["label"]
         base = (
-            f"Min {self.minute()}' | {self.team_name(0)} {self.goals[0]} - "
+            f"Min {self.minute_text().replace(' más ', '+')}' | {self.team_name(0)} {self.goals[0]} - "
             f"{self.goals[1]} {self.team_name(1)} | {self.scheme_label(0)} {tactic_lbl} | {self.weather.name_es.capitalize()}"
         )
         if self.pending_substitution:

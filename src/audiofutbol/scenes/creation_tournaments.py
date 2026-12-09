@@ -8,8 +8,12 @@ import random
 from audiofutbol.data.competition_loader import load_registered_club_field
 from audiofutbol.data.creations import CreationLibrary, catalogue_ref, resolve_tournament
 from audiofutbol.domain.competitions.created import build_created_tournament
+from audiofutbol.domain.competitions.group_draw import GROUP_SIZE, draw_seeded_groups, group_letter
 from audiofutbol.domain.competitions.world_cup import WorldCup
-from audiofutbol.domain.creations import FORMATS, TeamRef, TournamentDraft, playoff_sizes, team_key
+from audiofutbol.domain.creation_templates import templates_for
+from audiofutbol.domain.creations import (
+    FORMATS, SEEDINGS, TeamRef, TournamentDraft, playoff_sizes, team_key,
+)
 from audiofutbol.domain.models import Team
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.creation_common import (
@@ -64,6 +68,13 @@ def _rules(ctx: GameContext, draft: TournamentDraft) -> TournamentDraft | None:
         if answer is None:
             return None
         away_goals = answer
+    seeding, slots = "azar", ()
+    if key == "grupos":
+        seeding = select(ctx, "Cómo se arman los grupos", list(SEEDINGS.items()))
+        if seeding is None:
+            return None
+        if seeding == "manual" and count == draft.team_count and draft.format == "grupos":
+            slots = draft.group_slots
     stadium, city = draft.stadium, draft.city
     can_be_neutral = key == "fase_uefa" or key in ("liguilla", "grupos", "eliminacion") and final_legs == 1
     if can_be_neutral:
@@ -81,7 +92,7 @@ def _rules(ctx: GameContext, draft: TournamentDraft) -> TournamentDraft | None:
         teams = teams[:count]
     return replace(draft, format=key, team_count=count, rounds=rounds, advance=promote,
                    knockout_legs=ko_legs, final_legs=final_legs, away_goals=away_goals,
-                   stadium=stadium, city=city, teams=teams)
+                   stadium=stadium, city=city, teams=teams, seeding=seeding, group_slots=slots)
 
 
 def new_tournament(ctx: GameContext, library: CreationLibrary) -> TournamentDraft | None:
@@ -192,6 +203,101 @@ def _participants(ctx: GameContext, library: CreationLibrary, draft: TournamentD
         draft = save_edit(ctx, library, draft, replace(draft, teams=tuple(chosen)))
 
 
+def _entrants(ctx: GameContext, library: CreationLibrary, draft: TournamentDraft) -> list[tuple[TeamRef, Team]]:
+    pool = _circle(ctx, library, draft)
+    return [(ref, pool[ref.key][1]) for ref in draft.teams if ref.key in pool]
+
+
+def _group_lines(draft: TournamentDraft) -> list[str]:
+    assigned = draft.group_map()
+    names = {ref.key: ref.name for ref in draft.teams}
+    lines = []
+    for index in range(draft.team_count // GROUP_SIZE):
+        members = [names[key] for key in names if assigned.get(key) == index]
+        lines.append(f"Grupo {group_letter(index)}: " + (", ".join(members) if members else "vacío") + ".")
+    free = [name for key, name in names.items() if key not in assigned]
+    if free:
+        lines.append("Sin grupo: " + ", ".join(free) + ".")
+    return lines
+
+
+def _groups(ctx: GameContext, library: CreationLibrary, draft: TournamentDraft) -> TournamentDraft:
+    """Show, draw and edit the groups; manual groups are saved with the draft."""
+    count = draft.team_count // GROUP_SIZE
+    while True:
+        action = select(ctx, f"Grupos de {draft.name}. {SEEDINGS[draft.seeding]}", (
+            ("listen", "Escuchar los grupos"), ("move", "Asignar un equipo a un grupo"),
+            ("unassign", "Quitar un equipo de su grupo"), ("draw", "Sortear los grupos con bombos"),
+            ("clear", "Borrar todos los grupos"),
+        ))
+        if action is None:
+            return draft
+        assigned = draft.group_map()
+        names = {ref.key: ref.name for ref in draft.teams}
+        if action == "listen":
+            if draft.seeding != "manual":
+                ctx.ui.speak(f"Los grupos se sortearán al empezar el torneo: {SEEDINGS[draft.seeding].lower()}.")
+            else:
+                ctx.ui.reader("Grupos", _group_lines(draft))
+            continue
+        if draft.seeding != "manual" and not ctx.ui.confirm("Esto cambia los grupos a modo manual. ¿Continuar?"):
+            continue
+        slots = dict(assigned)
+        if action == "clear":
+            slots.clear()
+        elif action == "draw":
+            entrants = _entrants(ctx, library, draft)
+            if len(entrants) != draft.team_count:
+                ctx.ui.speak(f"Primero completa los {draft.team_count} participantes. Tienes {len(entrants)}.")
+                continue
+            drawn = draw_seeded_groups([team for _, team in entrants], random.Random())
+            keys = {id(team): ref.key for ref, team in entrants}
+            slots = {keys[id(team)]: i for i, members in enumerate(drawn) for team in members}
+        elif action == "move":
+            key = select(ctx, "Elige el equipo", [
+                (ref.key, f"{ref.name}, " + (f"grupo {group_letter(assigned[ref.key])}" if ref.key in assigned else "sin grupo"))
+                for ref in draft.teams
+            ])
+            if key is None:
+                continue
+            sizes = [sum(index == g for k, index in slots.items() if k != key) for g in range(count)]
+            target = select(ctx, "Elige el grupo", [
+                (g, f"Grupo {group_letter(g)}, {sizes[g]} de {GROUP_SIZE} equipos")
+                for g in range(count) if sizes[g] < GROUP_SIZE
+            ])
+            if target is None:
+                continue
+            slots[key] = target
+        else:
+            key = select(ctx, "Elige el equipo", [
+                (ref.key, f"{ref.name}, grupo {group_letter(assigned[ref.key])}")
+                for ref in draft.teams if ref.key in assigned
+            ])
+            if key is None:
+                continue
+            slots.pop(key)
+        edited = replace(draft, seeding="manual", group_slots=tuple(slots.items()))
+        draft = save_edit(ctx, library, draft, edited)
+        if draft is not edited:
+            continue
+        if action == "draw":
+            ctx.ui.reader("Grupos sorteados", _group_lines(draft))
+        elif action == "move":
+            ctx.ui.speak(f"{names[key]} queda en el grupo {group_letter(target)}.")
+        elif action == "unassign":
+            ctx.ui.speak(f"{names[key]} quedó sin grupo.")
+
+
+def _apply_template(ctx: GameContext, library: CreationLibrary, draft: TournamentDraft) -> TournamentDraft:
+    template = select(ctx, "Plantilla de formato", [(item, item.label) for item in templates_for(draft.kind)])
+    if template is None:
+        return draft
+    if not ctx.ui.confirm(f"Se cambiarán el formato y las reglas a {template.team_count} equipos. "
+                          "Se conservan el nombre y los participantes que quepan. ¿Aplicar?"):
+        return draft
+    return save_edit(ctx, library, draft, template.apply(draft))
+
+
 def _summary(draft: TournamentDraft) -> list[str]:
     lines = [draft.name, FORMATS[draft.format].label,
              f"{len(draft.teams)} de {draft.team_count} participantes."]
@@ -201,6 +307,9 @@ def _summary(draft: TournamentDraft) -> list[str]:
         lines.append(f"Avanzan los {draft.advance} primeros.")
     if draft.format == "grupos":
         lines.append("Avanzan los dos primeros de cada grupo de cuatro.")
+        lines.append(f"{SEEDINGS[draft.seeding]}.")
+        if draft.seeding == "manual":
+            lines.extend(_group_lines(draft))
     if draft.format in ("liguilla", "grupos", "eliminacion"):
         lines.append(f"Partidos por cruce: {draft.knockout_legs}. Partidos de la final: {draft.final_legs}.")
     if draft.away_goals:
@@ -230,6 +339,8 @@ def edit_tournament(ctx: GameContext, library: CreationLibrary, draft: Tournamen
     while True:
         action = select(ctx, f"Torneo: {draft.name}. {len(draft.teams)} de {draft.team_count} participantes", (
             ("teams", "Elegir participantes"), ("rules", "Editar formato y reglas"),
+            *((("groups", "Armar los grupos"),) if draft.format == "grupos" else ()),
+            ("template", "Aplicar una plantilla de formato"),
             ("details", "Editar nombre y fuente"), ("review", "Revisar el torneo"),
             ("test", "Probar el torneo"), ("export", "Exportar a ZIP"),
         ))
@@ -238,6 +349,10 @@ def edit_tournament(ctx: GameContext, library: CreationLibrary, draft: Tournamen
         try:
             if action == "teams":
                 draft = _participants(ctx, library, draft)
+            elif action == "groups":
+                draft = _groups(ctx, library, draft)
+            elif action == "template":
+                draft = _apply_template(ctx, library, draft)
             elif action == "rules":
                 updated = _rules(ctx, draft)
                 if updated is not None:

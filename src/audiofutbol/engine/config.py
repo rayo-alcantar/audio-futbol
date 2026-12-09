@@ -35,6 +35,9 @@ class GameConfig:
     gol_visitante: bool = True
     var: bool = True
     aviso_tiros: bool = True
+    ceremonias: bool = True
+    posicion_detallada: bool = True
+    marcaje_anunciado: bool = True
     braille: bool = True
     buscar_actualizaciones_al_iniciar: bool = True
     version_omitida: str = ""
@@ -50,6 +53,9 @@ class GameConfig:
         self.gol_visitante = bool(self.gol_visitante)
         self.var = bool(self.var)
         self.aviso_tiros = bool(self.aviso_tiros)
+        self.ceremonias = self.ceremonias if isinstance(self.ceremonias, bool) else True
+        self.posicion_detallada = self.posicion_detallada if isinstance(self.posicion_detallada, bool) else True
+        self.marcaje_anunciado = self.marcaje_anunciado if isinstance(self.marcaje_anunciado, bool) else True
         self.braille = bool(self.braille)
         self.buscar_actualizaciones_al_iniciar = bool(
             self.buscar_actualizaciones_al_iniciar
@@ -67,6 +73,9 @@ class GameConfig:
             "gol_visitante": self.gol_visitante,
             "var": self.var,
             "aviso_tiros": self.aviso_tiros,
+            "ceremonias": self.ceremonias,
+            "posicion_detallada": self.posicion_detallada,
+            "marcaje_anunciado": self.marcaje_anunciado,
             "braille": self.braille,
             "buscar_actualizaciones_al_iniciar": self.buscar_actualizaciones_al_iniciar,
             "version_omitida": self.version_omitida,

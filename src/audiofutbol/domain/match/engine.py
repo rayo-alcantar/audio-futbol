@@ -3,23 +3,29 @@
 from __future__ import annotations
 
 import random
+import time
 from typing import Callable
 
+from audiofutbol.domain.match.ceremonies import is_final_phase, play_beats, prematch_beats
 from audiofutbol.domain.match.commentary import CommentaryContext, MatchCommentary
 from audiofutbol.domain.match.conditional_changes import ConditionalChange
+from audiofutbol.domain.match.field_position import KICKOFF
 from audiofutbol.domain.match.narration import Narrator
 from audiofutbol.domain.match.ports import HeadlessMatchIO, MatchIO, MatchSettings
 from audiofutbol.domain.match.set_pieces import SetPieceResolver
-from audiofutbol.domain.match.state import (
-    LANE_SIDE_NAME,
-    ZONES_OWN,
-    ZONES_RIVAL,
-    MatchState,
-)
+from audiofutbol.domain.match.state import LANE_SIDE_NAME, MatchState
 from audiofutbol.domain.match.substitutions import SubstitutionManager
 from audiofutbol.domain.match.tactics import TacticsManager
 from audiofutbol.domain.match.var import VarSystem
 from audiofutbol.domain.models import MatchResult, Player, Team
+
+
+# Added time is the time actually lost, up to this many minutes (World Cup style).
+MAX_ADDED_MINUTES = 15
+# Cap for the stoppages of the game itself (goals, substitutions, cards, VAR, time wasting).
+NORMAL_ADDED_MINUTES = 8
+# Real seconds a live-ball decision may stay open before the wait counts as lost time.
+IDLE_GRACE_SECONDS = 30.0
 
 
 class MatchEngine:
@@ -48,8 +54,10 @@ class MatchEngine:
         commentary_context: CommentaryContext | None = None,
         initial_fatigue: tuple[dict[str, float], dict[str, float]] | None = None,
         planned_changes: list[ConditionalChange] | None = None,
+        clock: Callable[[], float] | None = None,
     ) -> None:
         self.prematch_menu = prematch_menu
+        self._clock: Callable[[], float] = clock or time.monotonic
         self.io: MatchIO = io or HeadlessMatchIO(rng=rng)
         self.state = MatchState(
             user_team=user_team,
@@ -193,19 +201,22 @@ class MatchEngine:
             self.io.speak(self.state.scoreboard_text(), interrupt=True)
 
         def k_time() -> None:
-            self.io.speak(f"Minuto {self.state.minute()}", interrupt=True)
+            self.io.speak(f"Minuto {self.state.minute_text()}", interrupt=True)
 
         def k_possession() -> None:
             carrier = self.state.ensure_ball_carrier()
             if self.state.possession == 0:
-                self.io.speak(
-                    f"Tienes el balón {ZONES_OWN[self.state.zone]}, "
-                    f"{self.state.lane_text()}. Lo lleva {carrier.name}.",
-                    interrupt=True,
+                text = (
+                    f"Tienes el balón {self.state.place_own(True)}, "
+                    f"{self.state.lane_text()}. Lo lleva {carrier.name}."
                 )
+                marker, _ = self.state.update_marker()
+                if marker is not None:
+                    text += f" Lo marca {marker.name}, el {self.state.slot_text(marker)}."
+                self.io.speak(text, interrupt=True)
             else:
                 self.io.speak(
-                    f"{self.state.team_name(1)} tiene el balón {ZONES_RIVAL[self.state.zone]}, "
+                    f"{self.state.team_name(1)} tiene el balón {self.state.place_rival(True)}, "
                     f"{self.state.lane_text()}. Lo lleva {carrier.name}.",
                     interrupt=True,
                 )
@@ -271,7 +282,7 @@ class MatchEngine:
 
         def k_help() -> None:
             self.io.speak(
-                "Atajos: M marcador. T tiempo. P posesión y carril. G goles. A tarjetas. "
+                "Atajos: M marcador. T tiempo. P posesión, lugar exacto del balón, carril y quién te marca. G goles. A tarjetas. "
                 "E tiros y tiros a puerta. S estadísticas. "
                 "X táctica: esquema, posiciones, cobradores, mentalidad y cambios por situación. "
                 "N estado estructurado del partido. H hacer tiempo. V VAR. "
@@ -318,9 +329,11 @@ class MatchEngine:
         self.state.ball_in_play = not dead_ball
         try:
             while True:
+                asked_at = self._clock()
                 idx = self.io.choose(
                     title, options, shortcuts=self.build_shortcuts(), quick_keys=quick_keys
                 )
+                self._register_idle(self._clock() - asked_at, dead_ball)
                 if idx is not None:
                     return idx
                 pause_choice = self.io.choose(
@@ -344,6 +357,19 @@ class MatchEngine:
                     return 0
         finally:
             self.state.ball_in_play = prev_in_play
+
+    def _register_idle(self, waited: float, dead_ball: bool) -> None:
+        """Count real time spent on a live-ball decision, without pausing, as lost time.
+
+        The wait inside the pause menu is never measured, and dead-ball decisions (free kicks,
+        penalties, corners) are already a stoppage, so only the live-ball wait beyond the grace
+        period is added to the time that the referee will make up.
+        """
+        if dead_ball or self.state.auto or waited <= IDLE_GRACE_SECONDS:
+            return
+        extra = waited - IDLE_GRACE_SECONDS
+        self.state.lost_seconds += extra
+        self.state.idle_seconds += extra
 
     # ------------------------------------------------------- Attack Sub-actions
     def _lose_possession(self, can_foul: bool = True, interceptor: Player | None = None) -> None:
@@ -383,7 +409,7 @@ class MatchEngine:
                         "short_pass_one_two",
                         pas=carrier.name,
                         rec=rec.name,
-                        zona=f"{ZONES_OWN[self.state.zone]}, {self.state.lane_text()}",
+                        zona=f"{self.state.place_own()}, {self.state.lane_text()}",
                     )
                 )
             else:
@@ -392,7 +418,7 @@ class MatchEngine:
                         "short_pass_ok",
                         pas=carrier.name,
                         rec=rec.name,
-                        zona=f"{ZONES_OWN[self.state.zone]}, {self.state.lane_text()}",
+                        zona=f"{self.state.place_own()}, {self.state.lane_text()}",
                     )
                 )
         else:
@@ -475,14 +501,14 @@ class MatchEngine:
                 self._crowd_react("ovacion", 2.0)
                 self._speak(
                     f"¡Súper pase de {carrier.name} para {rec.name}! Rompe toda la defensa. "
-                    f"Ahora {ZONES_OWN[self.state.zone]}."
+                    f"Ahora {self.state.place_own()}."
                 )
                 self.state.add_highlight(f"Súper pase de {carrier.name} para {rec.name}.")
                 self.state.space_bonus = 0.10
             else:
                 self._speak(
                     f"¡Pase filtrado de {carrier.name} para {rec.name}! "
-                    f"Ahora {ZONES_OWN[self.state.zone]}."
+                    f"Ahora {self.state.place_own()}."
                 )
         else:
             self.state.interceptions[1] += 1
@@ -494,6 +520,9 @@ class MatchEngine:
 
     def _dribble(self, z: int, carrier: Player, att_diff: float) -> None:
         marker = self.state.pick_player(1, {"DEF": 4.0, "MED": 3.0, "DEL": 0.3, "POR": 0.0})
+        announced = self.state.current_marker
+        if self.state.settings.marker_callouts and announced is not None and announced in self.state.xi[1]:
+            marker = announced  # The duel is against the rival who came out to mark.
         self._sfx("regate", self.state.stereo_pan())
         duel = self.state.duel_advantage(carrier, marker)
         bonus = self.state.space_bonus * 0.6
@@ -511,7 +540,7 @@ class MatchEngine:
                         "dribble_magic",
                         jug=carrier.name,
                         def_=marker.name,
-                        zona=f"{ZONES_OWN[self.state.zone]}, {self.state.lane_text()}",
+                        zona=f"{self.state.place_own()}, {self.state.lane_text()}",
                     )
                 )
                 self.state.add_highlight(f"Regate milagroso de {carrier.name}.")
@@ -524,7 +553,7 @@ class MatchEngine:
                         "dribble_skill",
                         jug=carrier.name,
                         def_=marker.name,
-                        zona=f"{ZONES_OWN[self.state.zone]}, {self.state.lane_text()}",
+                        zona=f"{self.state.place_own()}, {self.state.lane_text()}",
                     )
                 )
                 self.state.add_highlight(f"Técnica depurada de {carrier.name}.")
@@ -536,7 +565,7 @@ class MatchEngine:
                         "dribble_ok",
                         jug=carrier.name,
                         def_=marker.name,
-                        zona=f"{ZONES_OWN[self.state.zone]}, {self.state.lane_text()}",
+                        zona=f"{self.state.place_own()}, {self.state.lane_text()}",
                     )
                 )
             self.state.ball_carrier = carrier
@@ -561,7 +590,7 @@ class MatchEngine:
                     "carry_ok",
                     jug=carrier.name,
                     banda_txt=self.state.lane_text(),
-                    zona=ZONES_OWN[self.state.zone],
+                    zona=self.state.place_own(),
                 )
             )
             if self.state.roll(0.16):
@@ -610,7 +639,7 @@ class MatchEngine:
             self._lose_possession(False)
 
     def _quiet_attack(self, style: int, carrier: Player) -> None:
-        z_txt = f"{ZONES_OWN[self.state.zone]}, {self.state.lane_text()}"
+        z_txt = f"{self.state.place_own()}, {self.state.lane_text()}"
         rec = self.state.pick_receiver(0, "corto", exclude=carrier)
         marker = self.state.pick_player(1, {"DEF": 3.0, "MED": 3.0, "DEL": 0.4, "POR": 0.0})
         if style == 0:
@@ -640,9 +669,14 @@ class MatchEngine:
         z = self.state.zone
         carrier = self.state.ensure_ball_carrier(0)
         space_hint = " Tienes espacios abiertos." if self.state.space_bonus >= 0.10 else ""
+        marker_hint = ""
+        if self.state.settings.marker_callouts and not self.state.auto:
+            marker, is_new = self.state.update_marker()
+            if marker is not None:
+                marker_hint = " " + self.state.marker_text(marker, is_new)
         self._speak(
-            f"Minuto {self.state.minute()}. Tienes el balón {ZONES_OWN[z]}, "
-            f"{self.state.lane_text()}. Lo lleva {carrier.name}.{space_hint}"
+            f"Minuto {self.state.minute_text()}. Tienes el balón {self.state.place_own()}, "
+            f"{self.state.lane_text()}. Lo lleva {carrier.name}.{space_hint}{marker_hint}"
         )
         lone_striker: Player | None = None
         if z in (1, 2) and not self.state.auto and self.state.roll(0.14 / self.state.factor):
@@ -767,7 +801,7 @@ class MatchEngine:
                 self._sfx("balon", self.state.stereo_pan())
                 self._speak(
                     f"¡Gran pase largo de {carrier.name} para {rec.name}! "
-                    f"Ahora {ZONES_OWN[self.state.zone]}, {self.state.lane_text()}."
+                    f"Ahora {self.state.place_own()}, {self.state.lane_text()}."
                 )
             else:
                 self._speak(f"El pase largo de {carrier.name} se pierde.")
@@ -946,7 +980,7 @@ class MatchEngine:
         self.state.record_pass(1, carrier)
         self._sfx("balon", self.state.stereo_pan())
         self._speak(
-            f"{rival} progresa con {next_c.name}, ahora {ZONES_RIVAL[self.state.zone]}, "
+            f"{rival} progresa con {next_c.name}, ahora {self.state.place_rival()}, "
             f"{self.state.lane_text()}."
         )
 
@@ -1015,7 +1049,7 @@ class MatchEngine:
                     rival=rival,
                     riv=carrier.name,
                     def_=defender.name,
-                    zona_r=ZONES_RIVAL[self.state.zone],
+                    zona_r=self.state.place_rival(),
                 )
             )
             return
@@ -1117,8 +1151,8 @@ class MatchEngine:
             else ""
         )
         self._speak(
-            f"Minuto {self.state.minute()}. {rival} tiene el balón "
-            f"{ZONES_RIVAL[rz]}, {self.state.lane_text()}. Lo lleva {carrier.name}.{sol_txt}"
+            f"Minuto {self.state.minute_text()}. {rival} tiene el balón "
+            f"{self.state.place_rival()}, {self.state.lane_text()}. Lo lleva {carrier.name}.{sol_txt}"
         )
         self._crowd_boo_rival(rz)
         if rz >= 3 and not self.state.auto:
@@ -1254,11 +1288,15 @@ class MatchEngine:
     # ------------------------------------------------------- Match Flow & Dynamic Events
     def _ambient_foul(self) -> None:
         aggr = self.state.aggression_level()
-        w0 = 1.0 + (0.35 if self.state.mood_state[0] in ("frustrado", "caliente", "ansioso") else 0.0)
-        w1 = 1.0 + (0.35 if self.state.mood_state[1] in ("frustrado", "caliente", "ansioso") else 0.0)
-        offender = self.state.rng.choices((0, 1), weights=[w0, w1])[0]
-        zr = self.state.rng.choices((0, 1, 2, 3), weights=[16, 47, 34, 3])[0]
-        self._speak(f"Minuto {self.state.minute()}.")
+        # A foul only happens against the player who has the ball: the side without it offends.
+        carrier_team = self.state.possession
+        offender = 1 - carrier_team
+        victim = self.state.ensure_ball_carrier(carrier_team)
+        zr = self.state.zone if carrier_team == 0 else 3 - self.state.zone
+        zr = max(0, min(3, zr))
+        if zr >= 3 and not self.state.roll(0.12):
+            zr = 2  # inside the box a penalty stays rare; otherwise it is a free kick at the edge
+        self._speak(f"Minuto {self.state.minute_text()}.")
         if self.state.roll(0.05):
             f_type = "mano"
         elif aggr >= 0.45 and self.state.roll(0.28):
@@ -1267,7 +1305,7 @@ class MatchEngine:
             f_type = "tactica"
         else:
             f_type = "normal"
-        self.set_pieces.foul(offender, zr, f_type)
+        self.set_pieces.foul(offender, zr, f_type, victim=victim)
 
     def _midfield_clash(self) -> None:
         p0 = self.state.pick_player(0, {"MED": 4.0, "DEF": 2.5, "DEL": 1.5, "POR": 0.0})
@@ -1277,9 +1315,12 @@ class MatchEngine:
         aggr = self.state.aggression_level()
         # If match is already heated, a midfield clash can boil over into a hard foul
         if aggr >= 0.50 and self.state.roll(0.25 + aggr * 0.20):
-            offender = 0 if self.state.roll(0.48) else 1
-            self._speak(f"Minuto {self.state.minute()}.")
-            self.set_pieces.foul(offender, 1, "barrida" if self.state.roll(0.45) else "normal")
+            offender = 1 - self.state.possession
+            self._speak(f"Minuto {self.state.minute_text()}.")
+            self.set_pieces.foul(
+                offender, 1, "barrida" if self.state.roll(0.45) else "normal",
+                victim=self.state.ensure_ball_carrier(self.state.possession),
+            )
             return
         winner_idx = 0 if self.state.roll(0.50 + self.state.duel_advantage(p0, p1)) else 1
         winner_player = p0 if winner_idx == 0 else p1
@@ -1302,7 +1343,7 @@ class MatchEngine:
         defender = self.state.pick_player(def_idx, {"DEF": 4.5, "MED": 2.5, "DEL": 0.2, "POR": 0.0})
         self._sfx("balon", self.state.stereo_pan())
         self._speak(
-            f"Minuto {self.state.minute()}. "
+            f"Minuto {self.state.minute_text()}. "
             + self.narrator.say("unexpected_slip", def_=defender.name, att=att.name)
         )
         self.state.zone = min(3, max(2, self.state.zone + 1))
@@ -1341,7 +1382,7 @@ class MatchEngine:
         self.state.drought_turns[self.state.possession] += 1
 
         aggr = self.state.aggression_level()
-        foul_cut = (0.11 + aggr * 0.065) / self.state.factor
+        foul_cut = (0.06 + aggr * 0.04) / self.state.factor
         throw_cut = foul_cut + 0.09 / self.state.factor
         clash_cut = throw_cut + (0.04 + aggr * 0.035) / self.state.factor
         slip_cut = clash_cut + (0.014 * self.state.weather.slide_foul_mod) / self.state.factor
@@ -1356,6 +1397,7 @@ class MatchEngine:
         elif roll < slip_cut:
             self._unexpected_pitch_incident()
         else:
+            self.state.drift_depth()
             if self.state.possession == 0:
                 self._attack_turn()
             else:
@@ -1365,27 +1407,43 @@ class MatchEngine:
         self.state.decay_momentum()
         self.subs.apply_turn_fatigue()
 
-    def _added_time(self) -> int:
+    def _added_time(self, base: int = 45) -> int:
+        """Raise the board at `base` (45 or 90) and play the added minutes for real."""
         if self.state.suspended_match:
             return 0
-        mins = max(1, min(6, int(round(self.state.lost_seconds / 60.0))))
+        # Normal stoppages make up at most NORMAL_ADDED_MINUTES; real idle time is made up on top.
+        idle = min(self.state.idle_seconds, self.state.lost_seconds)
+        normal = int(round((self.state.lost_seconds - idle) / 60.0))
+        mins = max(
+            1,
+            min(MAX_ADDED_MINUTES, min(NORMAL_ADDED_MINUTES, normal) + int(round(idle / 60.0))),
+        )
         self.state.lost_seconds = 0.0
         extra_turns = max(1, int(round(mins * 60.0 / self.state.turn_seconds)))
-        extra_note = (
-            " Se repone también el tiempo que se perdió a propósito."
-            if self.state.wasted_seconds >= 30
-            else ""
-        )
+        notes = ""
+        if self.state.wasted_seconds >= 30:
+            notes += " Se repone también el tiempo que se perdió a propósito."
+        if self.state.idle_seconds >= 60:
+            notes += " Se repone también el tiempo que el partido estuvo detenido sin pausar."
         self.state.wasted_seconds = 0.0
+        self.state.idle_seconds = 0.0
         plural = "" if mins == 1 else "s"
         self._sfx("cambio")
         self._speak(
-            f"El cuarto árbitro indica {mins} minuto{plural} de tiempo añadido.{extra_note}"
+            f"El cuarto árbitro levanta el tablero: {mins} minuto{plural} de tiempo añadido.{notes}"
         )
-        for _ in range(extra_turns):
-            if self.state.abandoned or self.state.suspended_match:
-                break
-            self._play_turn()
+        self.state.added_base = base
+        played = 0
+        try:
+            for _ in range(extra_turns):
+                if self.state.abandoned or self.state.suspended_match:
+                    break
+                self._play_turn()
+                played += 1
+        finally:
+            self.state.added_base = None
+            # The clock restarts from 45:00 / 90:00 once the added minutes are played.
+            self.state.clock_offset_turns += played
         return extra_turns
 
     def _halftime_menu(
@@ -1551,9 +1609,28 @@ class MatchEngine:
                 self.state.ball_in_play = prev_in_play
             self.state.refresh_ratings()
 
+        # Drawn here (before the walkout) so the toss narration can match it; the draw
+        # itself and the RNG sequence are unchanged.
+        first_possession = self.state.rng.choice((0, 1))
+        if (
+            self.state.settings.ceremonies_enabled
+            and not self.state.auto
+            and not self.state.muted
+        ):
+            play_beats(
+                self.io,
+                prematch_beats(
+                    user_name=self.state.team_name(0),
+                    rival_name=self.state.team_name(1),
+                    kickoff_team=first_possession,
+                    home_index=self.state.home_index,
+                    is_final=is_final_phase(self.state.title),
+                ),
+            )
+
         self._sfx("silbato")
         self.commentary.kickoff()
-        self.state.set_possession(self.state.rng.choice((0, 1)), 1, lane=0)
+        self.state.set_possession(first_possession, 1, lane=0, depth=KICKOFF)
 
         try:
             while (
@@ -1570,7 +1647,7 @@ class MatchEngine:
                 self._play_turn()
 
             if not self.state.abandoned:
-                self._added_time()
+                self._added_time(90)
 
             if (
                 not self.state.abandoned

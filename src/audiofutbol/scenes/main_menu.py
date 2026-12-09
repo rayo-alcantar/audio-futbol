@@ -19,7 +19,12 @@ from audiofutbol.scenes.league_hub import (
 )
 from audiofutbol.scenes.options import run_options_menu
 from audiofutbol.scenes.updater_scene import check_updates_on_startup_if_ready
-from audiofutbol.scenes.world_cup_hub import continue_world_cup, start_new_world_cup
+from audiofutbol.scenes.world_cup_hub import (
+    continue_copa_america,
+    continue_world_cup,
+    start_new_copa_america,
+    start_new_world_cup,
+)
 from audiofutbol.version import APP_NAME, VERSION
 
 
@@ -45,6 +50,7 @@ class MainMenuScene:
         new_game_entries = [
             ("Modo carrera", lambda: start_world_career(ctx)),
             ("Mundial", lambda: start_new_world_cup(ctx)),
+            ("Copa América", lambda: start_new_copa_america(ctx)),
             ("Liga de Naciones", lambda: start_new_nations_league(ctx)),
             ("Liga de Campeones", lambda: start_new_club_competition(ctx, "champions")),
             ("Copa Libertadores", lambda: start_new_club_competition(ctx, "libertadores")),
@@ -56,6 +62,7 @@ class MainMenuScene:
             )),
             ("Liga 1 de Perú", lambda: start_new_club_competition(ctx, "liga1")),
             ("Liga Profesional Argentina", lambda: start_new_club_competition(ctx, "liga_argentina")),
+            ("División Profesional de Bolivia", lambda: start_new_club_competition(ctx, "liga_bolivia")),
             ("Brasileirão", lambda: _start_league_group(
                 ctx, "Brasileirão. Elige la división", ("brasileirao_a", "brasileirao_b")
             )),
@@ -96,6 +103,8 @@ class MainMenuScene:
                     slot_key = saved[sub][0]
                     if slot_key == "mundial":
                         continue_world_cup(ctx)
+                    elif slot_key == "copa_america":
+                        continue_copa_america(ctx)
                     elif slot_key == BrazilianCareer.KEY:
                         continue_brazil_career(ctx)
                     elif slot_key == WorldCareer.KEY:

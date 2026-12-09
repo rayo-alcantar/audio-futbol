@@ -51,6 +51,10 @@ class PygameMatchIO:
     def pause(self, ms: int) -> None:
         self.ctx.window.pause(ms)
 
+    def wait_or_skip(self, ms: int) -> str | None:
+        """Wait while allowing Escape (skip ceremony) or Space (next line)."""
+        return self.ctx.window.wait_or_skip_action(ms)
+
     def choose(
         self,
         title: str,
