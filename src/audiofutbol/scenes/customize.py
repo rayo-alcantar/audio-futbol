@@ -8,6 +8,7 @@ from audiofutbol.data.club_pool import build_club_pool, fresh_copy
 from audiofutbol.data.hosts import build_host_catalog
 from audiofutbol.domain.models import Team
 from audiofutbol.domain.text import normalize_text
+from audiofutbol.scenes.local_squads import offer_squads
 from audiofutbol.scenes.base import GameContext
 
 _pool_cache: dict[str, list[Team]] = {}
@@ -234,6 +235,8 @@ def choose_national_field(
     if mode == 0:
         teams = ctx.national_teams
         n = 48 if len(teams) >= 48 else 32 if len(teams) >= 32 else 16 if len(teams) >= 16 else 8
+        teams = list(teams)
+        offer_squads(ctx, "seleccion", teams, competition="mundial" if label == "Mundial" else "liga")
         user = ctx.ui.choose_team(f"Elige tu selección. {label}", teams)
         if user is None:
             return None
@@ -251,6 +254,7 @@ def choose_national_field(
     chosen = pick_participants(ctx, pool, size, "una selección", use_country=False)
     if chosen is None:
         return None
+    offer_squads(ctx, "seleccion", chosen)
     user = ctx.ui.choose_team("Elige tu selección", chosen)
     if user is None:
         return None

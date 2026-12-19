@@ -7,6 +7,9 @@ from pathlib import Path
 import pickle
 from typing import Any
 
+from audiofutbol.data.creations import _decode, _encode
+from audiofutbol.domain.creations import TournamentDraft, valid_id
+from audiofutbol.domain.competitions.created import CreatedTournament, bind_creation
 from audiofutbol.domain.competitions.brazil_career import BrazilianCareer
 from audiofutbol.domain.competitions.factory import SAVE_SLOTS, deserialize_competition
 from audiofutbol.domain.competitions.world_career import WorldCareer
@@ -264,6 +267,11 @@ def convert_legacy_object_to_dict(obj: Any, slot_key: str) -> dict[str, Any]:
     return out_dict
 
 
+def competition_slot(competition: Any) -> str:
+    draft = getattr(competition, "creation", None)
+    return f"creacion_{draft.id}" if draft else competition.KEY
+
+
 class SaveManager:
     """Persists and restores competitions as UTF-8 JSON inside `saves/` (with legacy `.sav` support)."""
 
@@ -276,7 +284,7 @@ class SaveManager:
 
     def legacy_candidates(self, key: str) -> list[Path]:
         """Candidate paths where legacy `.sav` or root `.json` files may reside."""
-        if key in (BrazilianCareer.KEY, WorldCareer.KEY):
+        if key.startswith("creacion_") or key in (BrazilianCareer.KEY, WorldCareer.KEY):
             return []
         return [
             self.base_dir / f"partida_{key}.json",
@@ -290,7 +298,14 @@ class SaveManager:
         return any(p.is_file() for p in self.legacy_candidates(key))
 
     def list_saved_slots(self) -> list[tuple[str, str]]:
-        return [(key, label) for key, label in SAVE_SLOTS if self.exists(key)]
+        slots = [(key, label) for key, label in SAVE_SLOTS if self.exists(key)]
+        for path in sorted(self.saves_dir.glob("partida_creacion_*.json")):
+            key = path.stem.removeprefix("partida_")
+            if valid_id(key.removeprefix("creacion_")):
+                game = self.load(key)
+                label = f"{game.TITLE}, {game.user_team.name}" if game else "No se pudo leer la partida"
+                slots.append((key, f"Torneo creado. {label}"))
+        return slots
 
     def save(self, key: str, competition: Any) -> bool:
         try:
@@ -299,6 +314,10 @@ class SaveManager:
                 "schema_version": SAVE_SCHEMA_VERSION,
                 "competition": competition.to_dict(),
             }
+            if getattr(competition, "creation", None):
+                if key != competition_slot(competition):
+                    return False
+                payload["creation"] = _encode(competition.creation)
             target = self.slot_path(key)
             tmp = target.with_suffix(".tmp")
             with tmp.open("w", encoding="utf-8") as fh:
@@ -313,6 +332,24 @@ class SaveManager:
             with path.open("r", encoding="utf-8") as fh:
                 payload = json.load(fh)
             raw = payload.get("competition", payload)
+            if key.startswith("creacion_"):
+                draft = _decode(payload["creation"], ready=True)
+                if not isinstance(draft, TournamentDraft) or key != f"creacion_{draft.id}":
+                    raise ValueError("La partida no corresponde al torneo.")
+                if len(raw["teams"]) != draft.team_count:
+                    raise ValueError("Faltan participantes del torneo.")
+                if draft.format in ("liga", "grupos", "liguilla", "eliminacion"):
+                    if raw["type"] != CreatedTournament.KEY:
+                        raise ValueError("El formato de la partida no coincide.")
+                    game = CreatedTournament.restore(draft, raw)
+                else:
+                    expected = {"mundial": "mundial", "fase_uefa": "champions", "naciones": "liga",
+                                "liguilla_mx": "ligamx", "apertura": "liga1", "ascenso": "brasileirao_b"}
+                    if raw["type"] != expected.get(draft.format):
+                        raise ValueError("El formato de la partida no coincide.")
+                    game = deserialize_competition(raw)
+                bind_creation(game, draft)
+                return game
             return deserialize_competition(raw)
 
         # Legacy pickle (.sav) from v0.2–v0.14

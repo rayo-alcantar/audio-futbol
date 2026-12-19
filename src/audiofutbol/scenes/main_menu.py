@@ -9,7 +9,8 @@ from audiofutbol.scenes.base import GameContext, Scene
 from audiofutbol.scenes.career_hub import (
     continue_brazil_career, continue_world_career, start_world_career,
 )
-from audiofutbol.scenes.creation import run_creation_menu
+from audiofutbol.scenes.creation import my_tournaments, run_creation_menu
+from audiofutbol.scenes.creation_tournaments import run_created_hub
 from audiofutbol.scenes.friendly import run_club_friendly_match, run_friendly_match
 from audiofutbol.scenes.journal_scene import run_match_journal
 from audiofutbol.scenes.league_hub import (
@@ -70,6 +71,7 @@ class MainMenuScene:
             ("Brasileirão", lambda: _start_league_group(
                 ctx, "Brasileirão. Elige la división", ("brasileirao_a", "brasileirao_b")
             )),
+            ("Mis torneos", lambda: my_tournaments(ctx)),
             ("Copa de clubes personalizada", lambda: start_custom_cup(ctx)),
             ("Partido amistoso", lambda: run_friendly_match(ctx)),
             ("Amistoso de clubes", lambda: run_club_friendly_match(ctx)),
@@ -109,7 +111,13 @@ class MainMenuScene:
                 sub = ctx.ui.menu("Partidas guardadas. Elige cuál continuar", labels)
                 if sub is not None and sub < len(saved):
                     slot_key = saved[sub][0]
-                    if slot_key == "mundial":
+                    if slot_key.startswith("creacion_"):
+                        game = ctx.saves.load(slot_key)
+                        if game is None:
+                            ctx.ui.speak("No se pudo leer la partida de tu torneo.", interrupt=True)
+                        else:
+                            run_created_hub(ctx, game)
+                    elif slot_key == "mundial":
                         continue_world_cup(ctx)
                     elif slot_key == "copa_america":
                         continue_copa_america(ctx)

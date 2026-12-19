@@ -17,6 +17,8 @@ from audiofutbol.domain.competitions.eliminatoria import (
 )
 from audiofutbol.domain.competitions.nations_league import NationsLeague
 from audiofutbol.domain.models import Team
+from audiofutbol.data.save_manager import competition_slot
+from audiofutbol.scenes.local_squads import offer_squads
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.ceremony import run_trophy_ceremony
 from audiofutbol.scenes.creation_preview import simulate_preview
@@ -49,7 +51,7 @@ def _finish_qualifier(ctx: GameContext, tournament: Any, *, preview: bool = Fals
     for line in lines:
         ctx.ui.speak(line)
     if not preview:
-        ctx.saves.delete(tournament.KEY)
+        ctx.saves.delete(competition_slot(tournament))
     ctx.ui.reader(
         f"Resumen final de la {tournament.TITLE}",
         [f"Primer lugar de la tabla: {tournament.champion.name}"] + lines + tournament.top_scorers(10),
@@ -97,7 +99,7 @@ def _finish_league(ctx: GameContext, tournament: NationsLeague, *, preview: bool
     for line in outcomes:
         ctx.ui.speak(line)
     if not preview:
-        ctx.saves.delete(tournament.KEY)
+        ctx.saves.delete(competition_slot(tournament))
     ctx.ui.reader(
         f"Resumen final de la {tournament.TITLE}",
         [
@@ -281,11 +283,12 @@ def run_league_hub(ctx: GameContext, tournament: NationsLeague, *, preview: bool
         elif act == "guardar":
             if preview:
                 return
-            if ctx.saves.save(tournament.KEY, tournament):
+            if ctx.saves.save(competition_slot(tournament), tournament):
                 ctx.ui.speak("Partida guardada.")
-            else:
-                ctx.ui.speak("No se pudo guardar la partida.")
-            return
+                return
+            ctx.ui.reader("No se pudo guardar la partida", [
+                "La partida sigue abierta. Revisa el espacio disponible y vuelve a intentar guardar.",
+            ])
 
 
 def _announce_first_match(ctx: GameContext, tournament: NationsLeague) -> None:
@@ -338,6 +341,7 @@ def start_new_qualifier(ctx: GameContext) -> None:
             "No se encontraron estas selecciones y se reemplazaron por otras: " + ", ".join(missing) + "."
         )
     copies = [fresh_copy(t) for t in teams]
+    offer_squads(ctx, "seleccion", copies)
     user_team = ctx.ui.choose_team("Elige tu selección. Eliminatoria Latinoamericana", copies)
     if user_team is None:
         return
@@ -385,6 +389,9 @@ def start_new_club_competition(ctx: GameContext, key: str) -> None:
         return
     if mode == 1:
         customize_slots(ctx, teams_by_id)
+    field = list(teams_by_id.values())
+    offer_squads(ctx, "club", field, competition=key, slots=list(teams_by_id))
+    teams_by_id = dict(zip(teams_by_id, field))
     ordered = sorted(teams_by_id.values(), key=lambda t: t.name)
     user_team = ctx.ui.choose_team(f"Elige tu equipo para la {spec.title}", ordered)
     if user_team is None:
@@ -429,6 +436,7 @@ def start_custom_cup(ctx: GameContext) -> None:
     chosen = pick_participants(ctx, pool, size, "un club", use_country=True)
     if chosen is None:
         return
+    offer_squads(ctx, "club", chosen)
     user_team = ctx.ui.choose_team("Elige tu club para la copa personalizada", chosen)
     if user_team is None:
         return

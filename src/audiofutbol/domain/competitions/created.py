@@ -29,6 +29,19 @@ def _round_robin(teams: list[Team]) -> list[list[tuple[Team, Team]]]:
 class CreatedTournament(ClubTournament):
     """Composable calendar, qualification and knockout stages for local previews."""
 
+    KEY = "torneo_creado"
+
+    @classmethod
+    def restore(cls, draft: TournamentDraft, data: dict) -> CreatedTournament:
+        teams = [Team.from_dict(item) for item in data["teams"]]
+        by_name = {team.name: team for team in teams}
+        instance = cls.__new__(cls)
+        instance._init_club_base(teams, by_name[data["user_team"]])
+        instance.draft = draft
+        instance.TITLE = draft.name
+        instance._restore_common(data, by_name)
+        return instance
+
     LEAGUE_PHASE_LABEL = "la fase de clasificación"
     ROUND_NAMES = {
         64: "Ronda de 64", 32: "Dieciseisavos de final", 16: "Octavos de final",
@@ -146,6 +159,15 @@ class CreatedTournament(ClubTournament):
         return notice
 
 
+def bind_creation(instance: NationsLeague | WorldCup, draft: TournamentDraft) -> None:
+    """Apply the same identity and spoken labels when starting or loading a game."""
+    instance.creation = draft
+    instance.TITLE = draft.name
+    if isinstance(instance, WorldCup):
+        instance.NAME_DE = instance.CHAMPION_OF = f"de {draft.name}"
+        instance.NAME_EL = draft.name
+
+
 def build_created_tournament(
     draft: TournamentDraft, teams: list[Team], user_index: int, *, uefa_schedule: dict | None = None,
 ) -> NationsLeague | WorldCup:
@@ -177,8 +199,8 @@ def build_created_tournament(
         cls = {"liguilla_mx": LigaMX, "apertura": Liga1Peru, "ascenso": BrasileiraoB}[draft.format]
         instance = cls(None, ids, user)
     else:
-        return CreatedTournament(draft, copies, user)
-    instance.TITLE = draft.name
+        instance = CreatedTournament(draft, copies, user)
+    bind_creation(instance, draft)
     if draft.stadium and isinstance(instance, NationsLeague):
         instance.final_venue = (draft.stadium, draft.city)
     return instance

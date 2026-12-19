@@ -146,3 +146,18 @@ def test_group_menu_item_only_appears_for_group_tournaments(tmp_path: Path) -> N
     league = TournamentDraft("Liga", "club", "liga", 8, teams=draft.teams)
     creation_tournaments.edit_tournament(ctx, library, league)
     assert "Armar los grupos" not in titles[1]
+
+
+def test_swapping_a_participant_keeps_the_manual_group(tmp_path, monkeypatch):
+    teams = _clubs(9)
+    library, draft = _library(tmp_path, teams[:8])
+    slots = tuple((ref.key, i // 4) for i, ref in enumerate(draft.teams))
+    draft = replace(draft, seeding="manual", group_slots=slots)
+    ctx = _context(tmp_path, ("Reemplazar equipo", "Club 4", "Volver"))
+    monkeypatch.setattr(creation_tournaments, "catalogue", lambda *_: {catalogue_ref(t).key: t for t in teams})
+    monkeypatch.setattr(creation_tournaments, "_entrant", lambda *_: catalogue_ref(teams[8]))
+    updated = creation_tournaments._participants(ctx, library, draft)
+    assert updated.issues() == []
+    assert updated.group_map()[catalogue_ref(teams[8]).key] == 1
+    assert draft.teams[4].key not in updated.group_map()
+    assert CreationLibrary(library.path).drafts[draft.id] == updated

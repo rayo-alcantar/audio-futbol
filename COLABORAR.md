@@ -5,7 +5,7 @@ Esta guía explica cómo preparar archivos de jugadores, clubes, selecciones, es
 ## Crea y comparte un aporte desde el juego
 
 1. Abre **Menú principal → Crear** y elige **Equipo** o **Torneo**. Puedes cerrar el editor y retomar desde **Continuar un borrador**.
-2. Completa los datos y revisa el resumen. Un plantel exportable necesita de 12 a 30 jugadores, dorsales del 1 al 99 sin repetir, al menos dos porteros y diez jugadores de campo repartidos en defensa, mediocampo y ataque. Puedes importar el CSV de un solo equipo con los encabezados documentados abajo.
+2. Completa los datos y revisa el resumen. Un plantel exportable necesita de 12 a 30 jugadores, dorsales del 1 al 99 sin repetir, al menos dos porteros y diez jugadores de campo repartidos en defensa, mediocampo y ataque. Puedes importar un CSV con los encabezados documentados abajo. Si contiene varios clubes, la columna equipo permite seleccionar solo las filas del club que estás editando. Si supera los 30 jugadores, el juego te permite elegir los 30 de mayor calidad con prioridad para dos porteros.
 3. Prueba el equipo en un amistoso o en un cupo que hayas propuesto. Para un torneo, elige un equipo que dirigir y juega o simula dentro del modo de prueba. Pulsa Escape durante una simulación larga para detenerla al final de la jornada actual. Salir de la prueba conserva el borrador, no el progreso del partido.
 4. Elige **Exportar a ZIP**. El juego indica el nombre y la ruta en Descargas. Si eliges GitHub, inicia sesión, adjunta el ZIP en la descripción, explica qué probaste y envía cuando esté listo. Nada se adjunta ni se envía por sí solo.
 

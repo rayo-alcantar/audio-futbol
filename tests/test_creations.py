@@ -18,6 +18,7 @@ from audiofutbol.data.creations import (
     CreationLibrary, catalogue_ref, export_package, issue_url, read_package,
     read_roster_csv, resolve_tournament, squad_from_team,
 )
+from audiofutbol.data.save_manager import SaveManager, competition_slot
 from audiofutbol.data.csv_loader import create_generic_team
 from audiofutbol.domain.competitions.created import CreatedTournament, build_created_tournament
 from audiofutbol.domain.competitions.world_cup import WorldCup
@@ -119,7 +120,7 @@ def test_package_rejects_unknown_schema_without_modifying_library(tmp_path: Path
         ("apertura", 18, "club", 34), ("ascenso", 20, "club", 38),
     ],
 )
-def test_all_formats_finish_using_the_same_creation_factory(key, size, kind, expected_rounds) -> None:
+def test_all_formats_finish_using_the_same_creation_factory(key, size, kind, expected_rounds, tmp_path) -> None:
     teams = [create_generic_team(f"Equipo {i}", 70) for i in range(size)]
     refs = tuple(map(catalogue_ref, teams))
     draft = TournamentDraft("Torneo de prueba", kind, key, size, teams=refs,
@@ -130,9 +131,21 @@ def test_all_formats_finish_using_the_same_creation_factory(key, size, kind, exp
     assert runner.user_team is not teams[0]
     if not isinstance(runner, WorldCup):
         assert runner.rounds_count == expected_rounds
-    for _ in range(80):
+    saves = SaveManager(AppPaths(tmp_path))
+    slot = competition_slot(runner)
+    assert slot == f"creacion_{draft.id}"
+    assert not saves.save(runner.KEY, runner)
+    for step in range(80):
         if runner.champion is not None:
             break
+        if step in (0, 1, 3, 7, 15, 31):
+            assert saves.save(slot, runner)
+            restored = saves.load(slot)
+            assert type(restored) is type(runner)
+            assert restored.TITLE == draft.name
+            assert restored.creation == draft
+            assert restored.to_dict() == runner.to_dict()
+            runner = restored
         for idx, (home, _) in enumerate(runner.pairs):
             runner.register_result(idx, home, MatchResult(goals=(2, 1), penalties=(5, 4)))
         (runner.close_phase if isinstance(runner, WorldCup) else runner.close_step)()
@@ -289,3 +302,116 @@ def test_issue_url_has_no_credential_and_never_exposes_full_local_path() -> None
     query = parse_qs(url.query)
     assert query["title"] == ["Aporte de equipo: Época & Puebla"]
     assert "aporte.zip" in query["body"][0]
+
+
+def test_import_from_downloads_play_save_and_resume_without_library(tmp_path, monkeypatch):
+    first, second = _club("Sur"), _club("Norte")
+    draft = TournamentDraft("Copa local", "club", "liga", 2, teams=(first.ref, second.ref))
+    archive = export_package(draft, {t.ref.key: t for t in (first, second)}, tmp_path)
+    ctx = _context(tmp_path, (
+        "Crear", "Importar un aporte ZIP", archive.name, "Volver", "Volver",
+        "Nuevo juego", "Mis torneos", "Copa local. 2 de 2 participantes",
+        "Guardar y volver al menú", "Partidas guardadas",
+        "Continuar: Torneo creado. Copa local, Sur", "Guardar y volver al menú", "Salir",
+    ))
+    ctx.stadiums.venue_for.return_value = None
+    ctx.saves = SaveManager(ctx.paths)
+    monkeypatch.setattr(creation, "downloads_folder", lambda: tmp_path)
+    monkeypatch.setattr(main_menu, "check_updates_on_startup_if_ready", lambda _: None)
+    main_menu.MainMenuScene().run(ctx)
+    slot, = ctx.saves.list_saved_slots()
+    library = CreationLibrary(ctx.paths.saves_dir / "creaciones" / "biblioteca.json")
+    library.remove(library.drafts[slot[0].removeprefix("creacion_")])
+    assert ctx.saves.load(slot[0]).user_team.name == first.name
+    assert not ctx.saves.exists("liga")
+
+
+def test_league_csv_filters_teams_before_validating_players(tmp_path):
+    path = tmp_path / "liga.csv"
+    path.write_text("equipo;numero;jugador;posicion;calidad\n" +
+                    "Otro;1;Otro;POR;70\n" * 34 + "Época;9;Ángel;DEL;81\n", encoding="utf-8-sig")
+    assert read_roster_csv(path, "Epoca") == (SquadPlayer("Ángel", 9, "DC", 81),)
+
+
+def test_local_rosters_are_opt_in_preserve_slots_and_do_not_override_draft_refs(tmp_path):
+    from audiofutbol.scenes.local_squads import offer_squads
+
+    ctx = _context(tmp_path, ())
+    original = create_generic_team("Club", 65)
+    original.team_id, original.group = "home", "A"
+    ref = catalogue_ref(original)
+    update = replace(_club("Club"), original=ref.key)
+    library = CreationLibrary(ctx.paths.saves_dir / "creaciones" / "biblioteca.json")
+    library.save(update)
+    teams = [original]
+    ctx.ui.confirm.return_value = False
+    offer_squads(ctx, "club", teams)
+    assert teams[0] is original
+    ctx.ui.confirm.return_value = True
+    offer_squads(ctx, "club", teams, refs=(update.ref,))
+    assert teams[0] is original
+    offer_squads(ctx, "club", teams)
+    assert teams[0] is not original
+    assert (teams[0].team_id, teams[0].group) == ("home", "A")
+    assert teams[0].players[0].overall == update.players[0].overall
+    assert not original.is_real_squad
+
+
+def test_career_offers_continental_table_and_qualifiers():
+    from audiofutbol.scenes.career_hub import _competition_menu
+    from audiofutbol.domain.competitions.world_career import WorldCareer
+
+    ctx = SimpleNamespace(ui=Mock())
+    ctx.ui.menu.side_effect = [2, 1, None]
+    career = Mock(spec=WorldCareer)
+    career.division = "local"
+    cup = Mock(TITLE="Libertadores", qualified=[SimpleNamespace(name="Sur")])
+    cup.table_lines.return_value = ["Grupo A"]
+    career.draws = {"local": Mock(TITLE="Liga"), "libertadores": cup}
+    _competition_menu(ctx, career, Mock())
+    ctx.ui.reader.assert_called_once_with("Libertadores", ["Grupo A", "Clasificados de la fase de grupos.", "Sur"])
+
+
+def test_large_roster_requires_confirmation_and_preserves_two_goalkeepers(tmp_path, monkeypatch):
+    draft = replace(_club(), players=())
+    library = CreationLibrary(tmp_path / "library.json")
+    rows = tuple(SquadPlayer(f"Jugador {i}", i, "MC" if i <= 30 else "POR",
+                             75 if i <= 30 else 40) for i in range(1, 33))
+    monkeypatch.setattr(creation_teams, "file_field", lambda *_: tmp_path / "team.csv")
+    monkeypatch.setattr(creation_teams, "read_roster_csv", lambda *_: rows)
+    for accept in (False, True):
+        ctx = _context(tmp_path, ("Importar CSV y sustituir el plantel", "Volver"))
+        ctx.ui.confirm.return_value = accept
+        result = creation_teams._squad(ctx, library, draft)
+        if accept:
+            assert len(result.players) == 30
+            assert sum(p.role == "POR" for p in result.players) == 2
+        else:
+            assert result == draft and not library.path.exists()
+
+
+def test_official_club_slot_can_use_created_team_and_keep_fixture_id(tmp_path):
+    from audiofutbol.scenes.local_squads import offer_squads
+
+    draft = replace(_club("Nuevo"), placements=(Placement("ligamx", "original", "Anterior"),))
+    library = CreationLibrary(tmp_path / "saves" / "creaciones" / "biblioteca.json")
+    library.save(draft)
+    teams = [create_generic_team("Anterior", 70)]
+    teams[0].team_id = "original"
+    ctx = _context(tmp_path, ())
+    ctx.ui.menu.side_effect = lambda *_: 0
+    offer_squads(ctx, "club", teams, competition="ligamx", slots=["original"])
+    assert teams[0].name == "Nuevo" and teams[0].team_id == "original"
+
+
+def test_failed_save_keeps_hub_open_for_retry(tmp_path):
+    teams = [create_generic_team(name, 70) for name in ("A", "B")]
+    draft = TournamentDraft("Liga", "club", "liga", 2, teams=tuple(map(catalogue_ref, teams)))
+    game = build_created_tournament(draft, teams, 0)
+    ctx = _context(tmp_path, ("Guardar y volver al menú", "Guardar y volver al menú"))
+    ctx.stadiums.venue_for.return_value = None
+    ctx.saves.save.side_effect = [False, True]
+    run_league_hub(ctx, game)
+    assert ctx.saves.save.call_count == 2
+    ctx.ui.reader.assert_called_once()
+    ctx.saves.save.assert_called_with(competition_slot(game), game)

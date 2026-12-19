@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import logging
 
@@ -11,7 +11,7 @@ from audiofutbol.data.club_pool import build_club_pool
 from audiofutbol.data.creations import CreationLibrary, catalogue_ref, resolve_tournament
 from audiofutbol.domain.competitions.career_squad import club_key, season_copy
 from audiofutbol.domain.competitions.career_world_catalog import ClubSeed, DivisionLink, WorldLeagueSpec
-from audiofutbol.domain.creations import TournamentDraft
+from audiofutbol.domain.creations import TeamRef, TournamentDraft
 from audiofutbol.domain.models import Team
 from audiofutbol.engine.paths import AppPaths
 
@@ -25,6 +25,7 @@ class WorldCatalogue:
     links: list[DivisionLink]
     stock: dict[str, ClubSeed]
     rosters: dict[str, Team]
+    roster_refs: dict[str, TeamRef] = field(default_factory=dict)
 
     def selectable(self, key: str) -> list[Team]:
         return [self.rosters[name] if name in self.rosters else self.stock[name].generate()
@@ -57,6 +58,7 @@ def _assemble(paths: AppPaths, systems: list, entries: dict, *, custom: bool) ->
     used_names: set[str] = set()
     seeds: dict[str, ClubSeed] = {}
     rosters: dict[str, Team] = {}
+    roster_refs: dict[str, TeamRef] = {}
     stock_by_roster: dict[str, str] = {}
     for uid, entry in entries.items():
         name, country = entry["nombre"], entry["pais"]
@@ -81,6 +83,7 @@ def _assemble(paths: AppPaths, systems: list, entries: dict, *, custom: bool) ->
             roster.name, roster.team_id, roster.country = name, uid, country
             roster.stadium, roster.city = (team.stadium or seed.stadium), (team.city or seed.city)
             rosters[name] = roster
+            roster_refs[name] = catalogue_ref(team)
             stock_by_roster[club_key(team.name)] = name
 
     leagues: dict[str, WorldLeagueSpec] = {}
@@ -101,7 +104,7 @@ def _assemble(paths: AppPaths, systems: list, entries: dict, *, custom: bool) ->
                 links.append(DivisionLink(stack[index], stack[index + 1], int(places)))
     if custom:
         _add_creation_leagues(paths, catalogue, leagues, seeds, rosters, stock_by_roster)
-    return WorldCatalogue(leagues, links, seeds, rosters)
+    return WorldCatalogue(leagues, links, seeds, rosters, roster_refs)
 
 
 def _add_creation_leagues(paths, catalogue, leagues, seeds, rosters, known) -> None:

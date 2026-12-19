@@ -5,10 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from audiofutbol.data.career_catalog import WorldCatalogue, load_world_catalogue
+from audiofutbol.data.creations import catalogue_ref
 from audiofutbol.domain.competitions.career_core import career_date
 from audiofutbol.domain.competitions.career_squad import club_key
 from audiofutbol.domain.competitions.career_world_catalog import WorldLeagueSpec
 from audiofutbol.domain.competitions.world_career import WorldCareer, WorldSeasonRecord
+from audiofutbol.scenes.local_squads import offer_squads
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.career_management import money, open_menu
 from audiofutbol.ui.text_entry import text_entry
@@ -86,6 +88,14 @@ def choose_new_world_career(ctx: GameContext) -> WorldCareer | None:
         name = text_entry(ctx.ui, "Nombre del DT. Puedes dejarlo vacío", max_length=50)
         if name is None:
             return None
+        field = catalogue.selectable(division)
+        original = field.copy()
+        refs = tuple(catalogue.roster_refs.get(t.name, catalogue_ref(t)) for t in field)
+        offer_squads(ctx, "club", field, refs=refs)
+        for before, after in zip(original, field):
+            if after is not before:
+                catalogue.stock.pop(after.name, None)
+                catalogue.rosters[after.name] = after
         return WorldCareer.start(catalogue.leagues, catalogue.links, catalogue.stock, catalogue.rosters,
                                  division, club, name)
     except (ValueError, KeyError, TypeError) as exc:

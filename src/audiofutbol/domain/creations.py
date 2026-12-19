@@ -216,7 +216,9 @@ class TournamentDraft:
             if self.seeding != "azar" or self.group_slots:
                 return ["Los grupos solo existen en el formato de grupos y eliminatorias."]
             return []
-        count = self.team_count // GROUP_SIZE if type(self.team_count) is int else 0
+        if type(self.team_count) is not int or self.team_count not in FORMATS["grupos"].sizes:
+            return ["Revisa la cantidad de equipos de los grupos."]
+        count = self.team_count // GROUP_SIZE
         slots = self.group_slots
         shape = (isinstance(slots, tuple) and all(
             isinstance(item, tuple) and len(item) == 2 and isinstance(item[0], str)

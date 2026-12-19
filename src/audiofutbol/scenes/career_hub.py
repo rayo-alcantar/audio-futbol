@@ -190,15 +190,19 @@ def _competition_menu(ctx: GameContext, career: ManagerCareer, changed: Callable
         ctx.ui.reader("Resultados del club actual o más reciente", lines or ["Aún no hay resultados del club."])
 
     def table() -> None:
-        if isinstance(career, WorldCareer):
-            ctx.ui.reader(career.league.TITLE, career.league.table_lines())
-            return
-        leagues = [career.draws[key] for key in LEAGUES]
-        choice = ctx.ui.menu("Elige la división", [t.TITLE for t in leagues] + ["Volver"],
-                             initial_index=LEAGUES.index(career.division))
-        if choice is not None and choice < len(leagues):
-            league = leagues[choice]
-            ctx.ui.reader(league.TITLE, league.table_lines())
+        keys = [career.division] if isinstance(career, WorldCareer) else list(LEAGUES)
+        keys.extend(key for key in career.draws if key in CONTINENTAL_TYPES)
+        choice = 0 if len(keys) == 1 else ctx.ui.menu(
+            "Elige la competición", [career.draws[key].TITLE for key in keys] + ["Volver"],
+            initial_index=keys.index(career.division),
+        )
+        if choice is not None and choice < len(keys):
+            tournament = career.draws[keys[choice]]
+            lines = tournament.table_lines()
+            if keys[choice] in CONTINENTAL_TYPES and tournament.qualified:
+                lines.append("Clasificados de la fase de grupos.")
+                lines.extend(team.name for team in tournament.qualified)
+            ctx.ui.reader(tournament.TITLE, lines)
 
     def fast_forward() -> None:
         if _advance_to_next_window(ctx, career):

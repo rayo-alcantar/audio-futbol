@@ -118,7 +118,7 @@ def share(ctx: GameContext, library: CreationLibrary, draft: Draft) -> None:
         return
     ctx.ui.speak(f"ZIP exportado a Descargas. Nombre: {path.name}.")
     while True:
-        choice = select(ctx, f"Aporte exportado. {path.name}", (
+        choice = select(ctx, f"ZIP para compartir. No necesitas importarlo para jugar. {path.name}", (
             ("issue", "Abrir formulario de aporte en GitHub"),
             ("folder", "Abrir la carpeta Descargas"),
             ("location", "Leer la ruta completa del ZIP"),

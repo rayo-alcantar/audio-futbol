@@ -215,7 +215,7 @@ def read_package(path: Path) -> tuple[Draft, tuple[TeamDraft, ...]]:
         with ZipFile(path) as archive:
             names = archive.namelist()
             if len(names) != len(set(names)) or set(names) - {_MANIFEST, "LEEME.txt"} or _MANIFEST not in names:
-                raise ValueError("El ZIP no contiene un aporte de AudioFútbol en el formato esperado.")
+                raise ValueError("Elige el ZIP generado con Exportar a ZIP. Debe contener aporte.json en la raíz y solo puede incluir además LEEME.txt.")
             entry = archive.getinfo(_MANIFEST)
             if entry.file_size > _MAX_PACKAGE:
                 raise ValueError("Los datos del aporte superan el tamaño máximo.")
@@ -300,13 +300,13 @@ def read_roster_csv(path: Path, team_name: str) -> tuple[SquadPlayer, ...]:
     if not set(lookup) >= {"numero", "calidad"} or not ({"jugador", "nombre"} & lookup.keys()) or not ({"posicion", "puesto"} & lookup.keys()):
         raise ValueError("El CSV necesita jugador, numero, calidad y posicion o puesto.")
     out = []
+    other = ""
     for row in rows:
-        if len(out) >= 30:
-            raise ValueError("El CSV de un plantel debe tener como máximo 30 jugadores.")
         def field(key: str) -> str:
             return (row.get(lookup.get(key, "")) or "").strip()
         if field("equipo") and team_key(field("equipo")) != team_key(team_name):
-            raise ValueError(f"La fila {rows.line_num} pertenece a {field('equipo')}, no a {team_name}.")
+            other = field("equipo")
+            continue
         position = field("posicion").upper()
         concrete = field("puesto") or {"POR": "POR", "DEF": "CE", "MED": "MC", "DEL": "DC"}.get(position, position)
         role = puesto_from_text(concrete)
@@ -319,6 +319,8 @@ def read_roster_csv(path: Path, team_name: str) -> tuple[SquadPlayer, ...]:
         if errors := player.issues():
             raise ValueError(f"Fila {rows.line_num}: {errors[0]}")
         out.append(player)
+    if not out and other:
+        raise ValueError(f"Ninguna fila pertenece a {team_name}. Revisa el nombre en la columna equipo.")
     if not out:
         raise ValueError("El CSV no contiene jugadores.")
     return tuple(out)

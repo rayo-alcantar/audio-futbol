@@ -7,14 +7,17 @@ import random
 
 from audiofutbol.data.competition_loader import load_registered_club_field
 from audiofutbol.data.creations import CreationLibrary, catalogue_ref, resolve_tournament
+from audiofutbol.data.save_manager import competition_slot
 from audiofutbol.domain.competitions.created import build_created_tournament
 from audiofutbol.domain.competitions.group_draw import GROUP_SIZE, draw_seeded_groups, group_letter
+from audiofutbol.domain.competitions.nations_league import NationsLeague
 from audiofutbol.domain.competitions.world_cup import WorldCup
 from audiofutbol.domain.creation_templates import templates_for
 from audiofutbol.domain.creations import (
     FORMATS, SEEDINGS, TeamRef, TournamentDraft, playoff_sizes, team_key,
 )
 from audiofutbol.domain.models import Team
+from audiofutbol.scenes.local_squads import offer_squads
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.creation_common import (
     catalogue, field, number, save_edit, select, share, show_issues, venue_fields,
@@ -108,7 +111,7 @@ def new_tournament(ctx: GameContext, library: CreationLibrary) -> TournamentDraf
     if draft is None:
         return None
     library.save(draft)
-    ctx.ui.speak("Borrador creado. Elige los participantes y después podrás probar el torneo.")
+    ctx.ui.speak("Borrador creado. Elige los participantes y después podrás jugar desde Nuevo juego, Mis torneos.")
     return draft
 
 
@@ -174,7 +177,8 @@ def _participants(ctx: GameContext, library: CreationLibrary, draft: TournamentD
                 if action == "remove":
                     if not ctx.ui.confirm(f"¿Quitar a {old.name}?"):
                         continue
-                    draft = save_edit(ctx, library, draft, replace(draft, teams=tuple(chosen)))
+                    updated = replace(draft, teams=tuple(chosen))
+                    draft = save_edit(ctx, library, draft, replace(updated, group_slots=tuple(updated.group_map().items())))
                     continue
             missing = draft.team_count - len(chosen)
             if missing < 1:
@@ -200,7 +204,14 @@ def _participants(ctx: GameContext, library: CreationLibrary, draft: TournamentD
                 if entry is None:
                     continue
                 chosen.insert(idx if idx is not None else len(chosen), entry)
-        draft = save_edit(ctx, library, draft, replace(draft, teams=tuple(chosen)))
+        updated = replace(draft, teams=tuple(chosen))
+        if action == "swap" and old.key in draft.group_map():
+            updated = replace(updated, group_slots=tuple(
+                (entry.key if key == old.key else key, group) for key, group in draft.group_map().items()
+            ))
+        else:
+            updated = replace(updated, group_slots=tuple(updated.group_map().items()))
+        draft = save_edit(ctx, library, draft, updated)
 
 
 def _entrants(ctx: GameContext, library: CreationLibrary, draft: TournamentDraft) -> list[tuple[TeamRef, Team]]:
@@ -321,18 +332,36 @@ def _summary(draft: TournamentDraft) -> list[str]:
     return lines + draft.issues() + [ref.name for ref in draft.teams]
 
 
-def _test(ctx: GameContext, draft: TournamentDraft, teams: list[Team]) -> None:
-    player = ctx.ui.choose_team("¿Qué equipo quieres dirigir en la prueba?", teams)
+def play_tournament(ctx: GameContext, library: CreationLibrary, draft: TournamentDraft, *, preview: bool = False) -> None:
+    teams = resolve_tournament(draft, catalogue(ctx, draft.kind), library.custom_teams())
+    if not preview:
+        offer_squads(ctx, draft.kind, teams, refs=draft.teams)
+    player = ctx.ui.choose_team(f"{draft.name}. ¿Qué equipo quieres dirigir?", teams)
     if player is None:
         return
     uefa = load_registered_club_field(ctx.paths, "champions")[1] if draft.format == "fase_uefa" else None
     engine = build_created_tournament(draft, teams, next(i for i, t in enumerate(teams) if t is player),
                                       uefa_schedule=uefa)
-    ctx.ui.speak("Prueba preparada. Puedes jugar o simular. No se cambiarán tus partidas guardadas.")
-    if isinstance(engine, WorldCup):
-        run_world_cup_hub(ctx, engine, preview=True)
+    if preview:
+        ctx.ui.speak("Prueba preparada. Puedes jugar o simular. No se cambiarán tus partidas guardadas.")
     else:
-        run_league_hub(ctx, engine, preview=True)
+        slot = competition_slot(engine)
+        if ctx.saves.exists(slot) and not ctx.ui.confirm(
+            f"Ya tienes una partida de {draft.name}. ¿Reemplazarla? Puedes continuarla en Partidas guardadas."
+        ):
+            return
+        if not ctx.saves.save(slot, engine):
+            ctx.ui.speak("No se pudo guardar el torneo. Se conserva la partida anterior.", interrupt=True)
+            return
+        ctx.ui.speak("Torneo iniciado. Elige Guardar y volver al menú para conservar tus avances.")
+    run_created_hub(ctx, engine, preview=preview)
+
+
+def run_created_hub(ctx: GameContext, engine: NationsLeague | WorldCup, *, preview: bool = False) -> None:
+    if isinstance(engine, WorldCup):
+        run_world_cup_hub(ctx, engine, preview=preview)
+    else:
+        run_league_hub(ctx, engine, preview=preview)
 
 
 def edit_tournament(ctx: GameContext, library: CreationLibrary, draft: TournamentDraft) -> None:
@@ -342,7 +371,7 @@ def edit_tournament(ctx: GameContext, library: CreationLibrary, draft: Tournamen
             *((("groups", "Armar los grupos"),) if draft.format == "grupos" else ()),
             ("template", "Aplicar una plantilla de formato"),
             ("details", "Editar nombre y fuente"), ("review", "Revisar el torneo"),
-            ("test", "Probar el torneo"), ("export", "Exportar a ZIP"),
+            ("play", "Jugar y guardar el torneo"), ("test", "Probar el torneo"), ("export", "Exportar a ZIP"),
         ))
         if action is None:
             return
@@ -366,10 +395,10 @@ def edit_tournament(ctx: GameContext, library: CreationLibrary, draft: Tournamen
             elif action == "review":
                 ctx.ui.reader("Resumen del torneo", _summary(draft))
             elif not show_issues(ctx, draft.issues()):
-                teams = resolve_tournament(draft, catalogue(ctx, draft.kind), library.custom_teams())
-                if action == "test":
-                    _test(ctx, draft, teams)
+                if action in ("test", "play"):
+                    play_tournament(ctx, library, draft, preview=action == "test")
                 else:
+                    resolve_tournament(draft, catalogue(ctx, draft.kind), library.custom_teams())
                     share(ctx, library, draft)
         except (OSError, ValueError, KeyError) as exc:
             ctx.ui.speak(f"No se pudo completar la acción. {exc}", interrupt=True)

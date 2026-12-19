@@ -10,6 +10,8 @@ from audiofutbol.domain.competitions.copa_america import (
 )
 from audiofutbol.domain.competitions.world_cup import GROUP_LETTERS, WorldCup
 from audiofutbol.domain.models import Team
+from audiofutbol.data.save_manager import competition_slot
+from audiofutbol.scenes.local_squads import offer_squads
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.ceremony import run_trophy_ceremony
 from audiofutbol.scenes.creation_preview import simulate_preview
@@ -59,7 +61,7 @@ def _finish_world_cup(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
             champion_captain=_captain_name(champ),
             runner_up_captain=_captain_name(runner_up),
         )
-        ctx.saves.delete(wc.KEY)
+        ctx.saves.delete(competition_slot(wc))
     ctx.ui.reader(
         f"Resumen final {wc.NAME_DE}",
         [
@@ -200,11 +202,12 @@ def run_world_cup_hub(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
         elif act == "guardar":
             if preview:
                 return
-            if ctx.saves.save(wc.KEY, wc):
+            if ctx.saves.save(competition_slot(wc), wc):
                 ctx.ui.speak("Partida guardada.")
-            else:
-                ctx.ui.speak("No se pudo guardar la partida.")
-            return
+                return
+            ctx.ui.reader("No se pudo guardar la partida", [
+                "La partida sigue abierta. Revisa el espacio disponible y vuelve a intentar guardar.",
+            ])
 
 
 def start_new_world_cup(ctx: GameContext) -> None:
@@ -255,6 +258,7 @@ def _copa_america_field(ctx: GameContext) -> tuple[list[Team], Team] | None:
                 + ", ".join(missing) + "."
             )
         copies = [fresh_copy(t) for t in teams]
+        offer_squads(ctx, "seleccion", copies)
         user = ctx.ui.choose_team("Elige tu selección. Copa América", copies)
         if user is None:
             return None
@@ -267,6 +271,7 @@ def _copa_america_field(ctx: GameContext) -> tuple[list[Team], Team] | None:
     chosen = pick_participants(ctx, pool, size, "una selección", use_country=False)
     if chosen is None:
         return None
+    offer_squads(ctx, "seleccion", chosen)
     user = ctx.ui.choose_team("Elige tu selección", chosen)
     if user is None:
         return None

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from audiofutbol.data.creations import CreationLibrary, catalogue_ref, read_roster_csv, squad_from_team
+from audiofutbol.data.csv_loader import select_squad
 from audiofutbol.domain.creations import Placement, SquadPlayer, TeamDraft, team_key
 from audiofutbol.domain.formations import ROLES
 from audiofutbol.scenes.base import GameContext
@@ -79,7 +80,7 @@ def _metadata(ctx: GameContext, draft: TeamDraft) -> TeamDraft:
 
 
 def _edit_player(ctx: GameContext, player: SquadPlayer | None, occupied: set[int]) -> SquadPlayer | None:
-    name = field(ctx, "Nombre del jugador", player.name if player else "", required=True)
+    name = field(ctx, "Escribe el nombre del jugador. Puedes usar un apodo. No es una búsqueda", player.name if player else "", required=True)
     if not name:
         return None
     default = player.number if player else next(number for number in range(1, 100) if number not in occupied)
@@ -127,6 +128,14 @@ def _squad(ctx: GameContext, library: CreationLibrary, draft: TeamDraft) -> Team
             except (OSError, ValueError) as exc:
                 ctx.ui.speak(f"No pude importar el CSV. {exc}", interrupt=True)
                 continue
+            if len(imported) > 30:
+                if not ctx.ui.confirm(
+                    f"El CSV tiene {len(imported)} jugadores de {draft.name}. ¿Seleccionar 30 por calidad, "
+                    "reservando lugar para dos porteros si los hay? El archivo se conserva completo."
+                ):
+                    continue
+                selected = select_squad(item.player() for item in imported)
+                imported = tuple(SquadPlayer(p.name, p.number, p.puesto, p.overall) for p in selected)
             if players and not ctx.ui.confirm(f"¿Reemplazar los {len(players)} jugadores por los {len(imported)} del CSV?"):
                 continue
             players = list(imported)
@@ -223,7 +232,8 @@ def _test(ctx: GameContext, library: CreationLibrary, draft: TeamDraft) -> None:
 
 def edit_team(ctx: GameContext, library: CreationLibrary, draft: TeamDraft) -> None:
     while True:
-        action = select(ctx, f"Equipo: {draft.name}. {len(draft.players)} jugadores", (
+        hint = " En Nuevo juego podrás elegir este plantel al iniciar un torneo." if draft.original and not draft.issues() else ""
+        action = select(ctx, f"Equipo: {draft.name}. {len(draft.players)} jugadores.{hint}", (
             ("squad", "Editar plantel"), ("details", "Editar datos, sede y fuente"),
             ("placements", "Elegir dónde juega"), ("review", "Revisar el equipo"),
             ("test", "Probar el equipo"), ("export", "Exportar a ZIP"),
