@@ -2,11 +2,19 @@
 
 Audiojuego de fútbol accesible para personas ciegas y con baja visión en Windows. Se ejecuta sin consola mediante salida directa por **NVDA** (`nvdaControllerClient` DLL), respaldo automático asíncrono por **Windows SAPI5**, ventana gráfica de alto contraste y audio espacial normalizado.
 
+## Novedades de la versión 0.20.3
+
+¿Ya creaste un torneo? Entra en **Nuevo juego → Mis torneos** para jugarlo. Si alguien te lo compartió, elige **Crear → Importar un aporte ZIP** y abre el archivo sin descomprimirlo.
+
+Si actualizaste los jugadores de un equipo, inicia una competición nueva y acepta usar el plantel local. Puedes seguir jugando tus partidas anteriores con los jugadores que tenían al guardarlas.
+
+Consulta [cómo crear equipos y torneos](#crear-equipos-y-torneos) y el [historial de cambios](CHANGELOG.md).
+
 ## Inicio rápido
 
 ### Opción 1: versión portable para Windows (recomendada para jugadores)
 
-1. Descarga `AudioFutbol_Portable.zip` desde la sección de publicaciones oficiales (*Releases*) en GitHub.
+1. Descarga [AudioFutbol_Portable.zip para Windows](https://github.com/rayo-alcantar/audio-futbol/releases/latest/download/AudioFutbol_Portable.zip).
 2. Extrae el contenido en una carpeta con permisos de escritura.
 3. Ejecuta `AudioFutbol.exe`. El juego conserva tus partidas (`saves/`, `.sav`), tu configuración (`config.json`) y tu mapa de sonidos (`sonidos.txt`) entre actualizaciones.
 
@@ -14,8 +22,10 @@ La versión portable ya incluye las voces de la cabina (Piper) y las frases preg
 
 ### Opción 2: ejecución desde código fuente (entorno Conda `futbol`)
 
+Puedes [descargar el código fuente de la versión 0.20.3](https://github.com/rayo-alcantar/audio-futbol/archive/refs/tags/v0.20.3.zip). Los modelos de voz se distribuyen en el portable. Descomprime el código y abre una terminal en la carpeta del proyecto.
+
 ```powershell
-# Clonar y crear el entorno por primera vez
+# Crear el entorno por primera vez
 conda env create -f environment.yml
 conda activate futbol
 
@@ -104,6 +114,12 @@ En el menú principal, elige **Crear**:
 - **Equipo:** crea un club o una selección, o parte de un equipo existente para actualizar su plantel. Añade jugadores por puesto o importa un CSV. Puedes proponer un cupo en una competición existente sin modificarla.
 - **Torneo:** elige liga, liguilla, grupos, eliminación directa o un formato oficial como plantilla. Ajusta las reglas que correspondan y selecciona participantes del catálogo o de tus planteles.
 - **Probar y compartir:** juega con el equipo, juega o simula el torneo y luego exporta un ZIP a Descargas. Si quieres compartirlo por GitHub, el juego abre un formulario de incidencia para que adjuntes el ZIP y decidas si lo envías.
+
+**Para jugar tu torneo**, elige **Nuevo juego → Mis torneos** o **Jugar y guardar el torneo** en el editor. Cuando termines una sesión, elige **Guardar y volver al menú**. Continúa en **Partidas guardadas**. Cada torneo tiene su propia partida, que conserva sus reglas y jugadores aunque cambies el borrador.
+
+**Para actualizar un plantel**, elige **Crear → Equipo → Club o Selección nacional → Actualizar el plantel de un equipo del catálogo**. En **Editar plantel** puedes añadir jugadores por nombre o importar un CSV de toda una liga con la columna equipo. Revisa los requisitos del plantel. Al empezar una competición con ese equipo, acepta usar la plantilla local. En una carrera nueva se ofrecen los cambios de la división inicial. Las partidas ya iniciadas conservan sus plantillas.
+
+**Para recibir un torneo**, importa el ZIP completo desde Crear. Puedes elegir un aporte reciente de Descargas, buscar el archivo o pegar su ruta. Copiar archivos sueltos a competiciones no registra un torneo.
 
 Los borradores se guardan en cada edición confirmada. Las pruebas no modifican las partidas oficiales y los archivos compartidos se pueden reabrir en **Crear → Importar un aporte ZIP**. Consulta la [guía de aportes](COLABORAR.md#crea-y-comparte-un-aporte-desde-el-juego).
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.20.3
+
+- **Voces de la cabina.** Se corrigió el empaquetado de los datos de pronunciación para que el relator y el analista puedan generar sus frases en la versión portable.
+- **Torneos propios.** En Nuevo juego, abre Mis torneos para empezar una partida con un torneo creado o importado. También puedes elegir Jugar y guardar el torneo en el editor. Cada torneo tiene su propia partida. Para retomarla, entra en Partidas guardadas. Al reemplazar un participante se conserva su grupo manual.
+- **Plantillas editadas.** Al iniciar una competición puedes aplicar tus planteles locales. En modo carrera se ofrecen para la división inicial. Los cambios no alteran las partidas anteriores ni los datos oficiales. Ya no hace falta exportar un ZIP para jugar con tus creaciones.
+- **Importaciones.** Puedes elegir un aporte reciente de Descargas, buscar el ZIP o pegar la ruta. Al importar un CSV de varios clubes se leen los jugadores del equipo que estás editando. Si hay más de 30, puedes seleccionar los de mayor calidad reservando dos plazas para porteros.
+- **Modo carrera.** En Temporada, Clasificaciones puedes consultar la tabla de la Libertadores y la Sudamericana cuando participes en ellas, y escuchar quiénes clasificaron al terminar la fase de grupos.
+- **Partidos.** Se corrigieron faltas y recuperaciones en las que el balón cambiaba de mitad del campo. Al elegir un suplente se avisa si rendirá menos al cubrir el puesto del jugador que sale.
+- **Guardado.** Si falla el guardado de una competición, la partida sigue abierta para que puedas volver a intentarlo.
+
 ## v0.20.2
 
 - **Volumen más alto al 100 por ciento:** con todos los controles al máximo, los efectos sonaban entre 8 y 14 dB por debajo del lector de pantalla, porque cada tipo de sonido tenía un techo fijo muy bajo. Ahora el 100 por ciento reproduce los efectos a su nivel igualado, y el ambiente de tribuna, las reacciones del público y la música suben en la misma proporción. Si ahora te parece fuerte, baja el volumen maestro en Opciones, Audio.
