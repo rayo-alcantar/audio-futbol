@@ -1,0 +1,243 @@
+equipo,numero,jugador,posicion,calidad,puesto
+Delfín,21,Brian Heras,POR,68,POR
+Delfín,22,José Cárdenas,POR,66,POR
+Delfín,13,Benjamín Cárdenas,POR,61,POR
+Delfín,40,Luis Castillo,DEF,69,LI
+Delfín,55,Maikel Reyes,DEF,67,LD
+Delfín,32,Anthony Bedoya,DEF,66,CE
+Delfín,33,Edilson Cabeza,DEF,66,CE
+Delfín,17,Enzo Rubio,DEF,66,LD
+Delfín,80,Brayan Peña,DEF,65,LD
+Delfín,3,Darío Aimar,DEF,63,CE
+Delfín,77,Bryan Hernández,DEF,63,LD
+Delfín,8,Kliver Moreno,MED,69,MCD
+Delfín,16,Luis Castro,MED,68,MCD
+Delfín,34,Gerónimo Heredia,MED,68,MCD
+Delfín,18,Jonathan Morocho,MED,66,MC
+Delfín,11,Franco Perinciolo,MED,65,VI
+Delfín,70,Emerson Espinoza,MED,63,MC
+Delfín,50,Thiago Ozaeta,DEL,69,EI
+Delfín,78,Kevin Ushiña,DEL,68,EI
+Delfín,9,Franco Ayunta,DEL,68,DC
+Delfín,10,Danny Luna,DEL,65,EI
+Delfín,14,Erick Zúñiga,DEL,65,EI
+Deportivo Cuenca,1,Facundo Ferrero,POR,69,POR
+Deportivo Cuenca,12,Ethan Minda,POR,63,POR
+Deportivo Cuenca,82,Josué Méndez,POR,63,POR
+Deportivo Cuenca,6,Santiago Postel,DEF,68,CE
+Deportivo Cuenca,18,Mateo Piedra,DEF,68,LI
+Deportivo Cuenca,53,Yeltzin Erique,DEF,68,LI
+Deportivo Cuenca,2,Ignacio Mosquera,DEF,68,LD
+Deportivo Cuenca,25,Andrés López,DEF,68,LD
+Deportivo Cuenca,3,Gian Nardelli,DEF,67,CE
+Deportivo Cuenca,28,Patricio Boolsen,DEF,67,CE
+Deportivo Cuenca,23,Eddie Guevara,DEF,63,CE
+Deportivo Cuenca,14,Jeremy Chacón,MED,69,MC
+Deportivo Cuenca,49,David González,MED,69,MP
+Deportivo Cuenca,30,Mateo Maccari,MED,68,MCD
+Deportivo Cuenca,20,Bryan García,MED,68,MC
+Deportivo Cuenca,8,Edison Vega,MED,66,MCD
+Deportivo Cuenca,21,Marcel Jimenez,MED,63,MCD
+Deportivo Cuenca,29,Matías Klimowicz,DEL,70,DC
+Deportivo Cuenca,16,Jeremy Mejía,DEL,69,ED
+Deportivo Cuenca,19,Melvin Díaz,DEL,67,EI
+Deportivo Cuenca,10,Romario Ibarra,DEL,66,EI
+Deportivo Cuenca,37,Carlos Arboleda,DEL,66,EI
+Guayaquil City,1,Gilmar Napa,POR,69,POR
+Guayaquil City,30,Jorge Pinos,POR,62,POR
+Guayaquil City,25,Eved Sanchez,POR,62,POR
+Guayaquil City,17,Junior Ayoví,DEF,71,LD
+Guayaquil City,3,Yardely Rodríguez,DEF,68,CE
+Guayaquil City,29,Joshué Quiñónez,DEF,68,CE
+Guayaquil City,6,Roger Arias,DEF,68,LI
+Guayaquil City,51,Esnáider Cabezas,DEF,66,CE
+Guayaquil City,16,Jonathan Ordóñez,DEF,66,LI
+Guayaquil City,33,Romario Caicedo,DEF,65,LD
+Guayaquil City,4,Erick Ladines,DEF,63,CE
+Guayaquil City,20,Santiago Laurino,MED,71,MCD
+Guayaquil City,80,Pablo González,MED,71,MP
+Guayaquil City,15,Kevin Sambonino,MED,66,MCD
+Guayaquil City,5,Madison Julio,MED,66,MCD
+Guayaquil City,14,Dixon Arroyo,MED,65,MCD
+Guayaquil City,23,Miler Bolaños,MED,64,MP
+Guayaquil City,11,Edinson Mero,DEL,72,ED
+Guayaquil City,19,Anderson Naula,DEL,68,DC
+Guayaquil City,70,Pablo Mancilla,DEL,64,ED
+Guayaquil City,7,Stalin Caicedo,DEL,63,EI
+Guayaquil City,28,Janus Vivar,DEL,63,ED
+Leones FC,45,Leonel Nazareno,POR,66,POR
+Leones FC,22,Jeferson Arroyo,POR,58,POR
+Leones FC,11,Martin Caramuto,MED,67,VI
+Leones FC,34,Segundo Portocarrero,DEF,69,LI
+Leones FC,2,Jordan Morán,DEF,69,LD
+Leones FC,4,Ronaldo Arroyo,DEF,69,LD
+Leones FC,23,Nicolás Monserrat,DEF,68,CE
+Leones FC,25,Brian Kreiman,DEF,66,CE
+Leones FC,50,Miguel Caicedo,DEF,66,LI
+Leones FC,16,Maiky de la Cruz,DEF,65,LI
+Leones FC,7,Mauro Luque,DEF,65,LD
+Leones FC,8,Charles Vélez,MED,68,MCD
+Leones FC,5,Tobías Coppo,MED,68,MCD
+Leones FC,6,Emiliano Griffa,MED,68,MC
+Leones FC,19,Elian Pepinos,MED,68,MP
+Leones FC,70,Darío Pazmiño,MED,68,MP
+Leones FC,32,Ariel Aguas,MED,67,MCD
+Leones FC,27,Nestor Caicedo,DEL,69,DC
+Leones FC,99,Cristhian Solano,DEL,68,EI
+Leones FC,10,Agustín Mansilla,DEL,63,SD
+Leones FC,40,Juan Anangonó,DEL,63,DC
+Leones FC,9,Santiago Arrieta,DEL,61,DC
+Libertad FC,12,David Cabezas,POR,70,POR
+Libertad FC,52,Ariel Bao,POR,63,POR
+Libertad FC,17,Elvis Patta,DEL,66,ED
+Libertad FC,6,Bryan Caicedo,DEF,69,CE
+Libertad FC,2,Rodrigo Morínigo,DEF,67,CE
+Libertad FC,5,Carlos Gruezo,DEF,67,CE
+Libertad FC,20,Jackson Rodríguez,DEF,67,LI
+Libertad FC,19,Orlin Quiñónez,DEF,66,LI
+Libertad FC,25,Manuel Lucas,DEF,63,CE
+Libertad FC,18,Yermán Quiñonez,DEF,63,LI
+Libertad FC,8,Stick Castro,DEF,61,LD
+Libertad FC,10,Gabriel Cortez,MED,70,MP
+Libertad FC,63,Cristhian Valencia,MED,69,MCD
+Libertad FC,30,Jostin Bravo,MED,69,MCD
+Libertad FC,23,Jawer Guisamano,MED,68,MP
+Libertad FC,80,Edu Pineda,MED,67,MP
+Libertad FC,66,Johan Estacio,MED,63,MCD
+Libertad FC,70,Vilington Branda,DEL,70,ED
+Libertad FC,33,Antony Chére,DEL,68,DC
+Libertad FC,49,Dany Coronel,DEL,67,DC
+Libertad FC,7,Carlos Orejuela,DEL,66,EI
+Libertad FC,11,Hancel Batalla,DEL,66,ED
+Macará,1,Rodrigo Rodríguez,POR,69,POR
+Macará,12,Darwin Cuero,POR,64,POR
+Macará,33,Julio Cárdenas,POR,63,POR
+Macará,14,José Luis Marrufo,DEF,71,CE
+Macará,25,Denilson Bolaños,DEF,69,LD
+Macará,21,Santiago Etchebarne,DEF,67,CE
+Macará,13,Luis Ayala,DEF,66,LI
+Macará,26,Marlon Medranda,DEF,66,LI
+Macará,4,Jairo Jiménez,DEF,64,CE
+Macará,11,Toño Espinoza,DEF,64,LD
+Macará,3,Juan Espinoza,DEF,64,LD
+Macará,15,Martín Tello,MED,72,MCD
+Macará,5,Jean Estacio,MED,68,MCD
+Macará,8,Gastón Blanc,MED,68,MC
+Macará,10,Matías Miranda,MED,67,MC
+Macará,16,José Cazares,MED,65,MCD
+Macará,27,Jordán Mohor,MED,65,VI
+Macará,20,Mateo Viera,DEL,73,ED
+Macará,9,Franco Posse,DEL,73,DC
+Macará,28,Agustín Campana,DEL,71,ED
+Macará,87,José Klinger,DEL,69,EI
+Macará,7,Federico Paz,DEL,69,DC
+Manta FC,12,Felix Zambrano,POR,69,POR
+Manta FC,1,Wálter Chávez,POR,65,POR
+Manta FC,99,Estefano Pico,POR,58,POR
+Manta FC,16,Dagner Quintero,DEF,68,CE
+Manta FC,24,Octavio Moscarelli,DEF,68,CE
+Manta FC,23,Alexander Medina,DEF,67,LD
+Manta FC,25,José Monaga,DEF,66,LI
+Manta FC,4,Jefferson Nazareno,DEF,63,CE
+Manta FC,20,Josué Chalá,DEF,62,LI
+Manta FC,31,Glendys Mina,DEF,62,LI
+Manta FC,14,Jeremy Mina,DEF,62,LD
+Manta FC,5,Braian Ramírez,MED,68,MCD
+Manta FC,21,Mateo Ortiz,MED,68,MCD
+Manta FC,8,Maikel Valencia,MED,68,MP
+Manta FC,70,Juan Nazareno,MED,65,MCD
+Manta FC,6,Juan David Jiménez,MED,65,MC
+Manta FC,27,Jefferson Troya,MED,63,VD
+Manta FC,10,Robert Burbano,DEL,68,ED
+Manta FC,19,Jostin Alman,DEL,68,DC
+Manta FC,17,José Angulo,DEL,67,DC
+Manta FC,9,Jean Carlos Blanco,DEL,66,DC
+Manta FC,28,Ángel Ledesma,DEL,64,DC
+Mushuc Runa,25,Rodrigo Formento,POR,69,POR
+Mushuc Runa,42,Adonnis Pabón,POR,63,POR
+Mushuc Runa,9,Renso Tufiño,DEL,64,DC
+Mushuc Runa,4,Ronny Biojó,DEF,70,CE
+Mushuc Runa,99,Cristopher Angulo,DEF,69,LD
+Mushuc Runa,50,Jeremy Cusme,DEF,68,CE
+Mushuc Runa,2,José Flor,DEF,68,CE
+Mushuc Runa,12,Franklin Carabalí,DEF,68,CE
+Mushuc Runa,28,Miguel Perea,DEF,68,LI
+Mushuc Runa,26,Kevin Peralta,DEF,67,LD
+Mushuc Runa,33,José Hernández,DEF,66,LI
+Mushuc Runa,5,Nicolás Davila,MED,68,MCD
+Mushuc Runa,19,Bryan Corozo,MED,68,MCD
+Mushuc Runa,23,Lucas Lemos,MED,68,MCD
+Mushuc Runa,18,Jackson González,MED,66,MC
+Mushuc Runa,8,Arnaldo Zambrano,MED,64,MCD
+Mushuc Runa,1,Jhon Shulqui,MED,64,MP
+Mushuc Runa,10,Freddy Mina,DEL,68,ED
+Mushuc Runa,14,Elian Caicedo,DEL,68,DC
+Mushuc Runa,30,Renato Ibarra,DEL,66,ED
+Mushuc Runa,11,Nazareno Bazán,DEL,66,DC
+Mushuc Runa,7,Tomson Minda,DEL,65,ED
+Orense,12,Rolando Silva,POR,71,POR
+Orense,22,Jordy Ortiz,POR,61,POR
+Orense,2,Bryan Quiñónez,DEF,63,CE
+Orense,77,Bryan Viñán,DEF,69,LI
+Orense,6,Stefano Callegari,DEF,68,CE
+Orense,45,Óscar Quiñónez,DEF,68,CE
+Orense,3,Sixto Mina,DEF,68,CE
+Orense,31,Pedro Velasco,DEF,68,LD
+Orense,15,Beder Caicedo,DEF,67,LI
+Orense,5,Alan Lorenzo,DEF,66,CE
+Orense,4,Steeven Quiñónez,DEF,64,LD
+Orense,25,Renny Jaramillo,MED,70,MCD
+Orense,30,Valentín Burgoa,MED,70,MP
+Orense,14,Erick Plúas,MED,69,MCD
+Orense,26,Nixon Molina,MED,68,MCD
+Orense,21,Gonzalo Rostagno,MED,65,MC
+Orense,51,Cristhian Ortiz,MED,64,MCD
+Orense,11,Agustín Herrera,DEL,73,DC
+Orense,54,Erick Zambrano,DEL,71,EI
+Orense,19,Michael Bermúdez,DEL,71,DC
+Orense,10,Miguel Parrales,DEL,70,DC
+Orense,13,Ángel Mena,DEL,66,ED
+Técnico Universitario,1,Santiago Razzeto,POR,68,POR
+Técnico Universitario,2,Juan López,POR,63,POR
+Técnico Universitario,12,Ayrton Morales,POR,58,POR
+Técnico Universitario,13,Julián Anaya,DEF,68,CE
+Técnico Universitario,23,Edwin Mesa,DEF,68,LD
+Técnico Universitario,4,Luis Córdova,DEF,67,CE
+Técnico Universitario,19,Carlos Cuero,DEF,66,LI
+Técnico Universitario,16,José Caicedo,DEF,65,LI
+Técnico Universitario,3,Mauricio Cagua,DEF,63,CE
+Técnico Universitario,5,Stiwar Mena,DEF,63,CE
+Técnico Universitario,67,Marco Carrasco,DEF,61,LD
+Técnico Universitario,70,Matheo Castaño,MED,69,MC
+Técnico Universitario,85,Yorlin Arce,MED,68,MCD
+Técnico Universitario,33,Jonathan Majao,MED,68,MCD
+Técnico Universitario,10,Johan Bocanegra,MED,68,MP
+Técnico Universitario,29,Adrian Cela,MED,67,MCD
+Técnico Universitario,6,Liberman Torres,MED,63,MCD
+Técnico Universitario,7,Luis Estupiñán,DEL,69,EI
+Técnico Universitario,9,Heuyín Guardia,DEL,68,DC
+Técnico Universitario,25,Bagner Delgado,DEL,67,EI
+Técnico Universitario,8,Anthony Castillo,DEL,63,ED
+Técnico Universitario,60,Santiago Freire,DEL,63,DC
+Universidad Católica del Ecuador,22,Rafael Romo,POR,68,POR
+Universidad Católica del Ecuador,12,Johan Lara,POR,66,POR
+Universidad Católica del Ecuador,24,Darwin Nazareno,DEF,66,LD
+Universidad Católica del Ecuador,6,Diego Palacios,DEF,73,LI
+Universidad Católica del Ecuador,33,Luis Cangá,DEF,71,CE
+Universidad Católica del Ecuador,37,Carlos Medina,DEF,66,CE
+Universidad Católica del Ecuador,4,Jhon Chancellor,DEF,66,CE
+Universidad Católica del Ecuador,19,Marcos Sevillano,DEF,66,CE
+Universidad Católica del Ecuador,30,Eddy Mejía,DEF,66,LI
+Universidad Católica del Ecuador,44,Eric Valencia,DEF,66,LI
+Universidad Católica del Ecuador,29,Gregori Anangonó,DEF,66,LD
+Universidad Católica del Ecuador,5,Jerónimo Cacciabue,MED,72,MC
+Universidad Católica del Ecuador,15,Luis Moreno,MED,66,MCD
+Universidad Católica del Ecuador,17,Rooney Troya,MED,66,MCD
+Universidad Católica del Ecuador,8,Emiliano Clavijo,MED,66,MC
+Universidad Católica del Ecuador,23,Andrés Rodríguez,MED,66,MP
+Universidad Católica del Ecuador,28,Mauro Díaz,MED,66,MP
+Universidad Católica del Ecuador,9,Azarias Londoño,DEL,73,DC
+Universidad Católica del Ecuador,32,Mauricio Alonso,DEL,69,ED
+Universidad Católica del Ecuador,13,Everardo Rose,DEL,68,DC
+Universidad Católica del Ecuador,18,Byron Palacios,DEL,66,DC
+Universidad Católica del Ecuador,7,José Fajardo,DEL,66,DC

@@ -187,51 +187,72 @@ Universidad Católica,12,Branco Provoste,DEF,70,CE
 Universidad Católica,14,Jhojan Valencia,MED,70,MCD
 Universidad Católica,15,Eugenio Mena,DEF,70,CE
 Universidad Católica,16,Juan Cornejo,MED,69,MP
-Barcelona de Guayaquil,1,Javier Burrai,POR,71,POR
-Barcelona de Guayaquil,13,Wilder Cartagena,POR,68,POR
-Barcelona de Guayaquil,2,Gabriel Cortez,DEF,71,LD
-Barcelona de Guayaquil,3,Leonai Souza,DEF,71,CE
-Barcelona de Guayaquil,4,Ronald Champang,DEF,70,CE
-Barcelona de Guayaquil,5,Fernando León,DEF,70,CE
-Barcelona de Guayaquil,8,Damián Díaz,MED,73,MCD
-Barcelona de Guayaquil,10,Carlos Gruezo,MED,72,MP
-Barcelona de Guayaquil,6,Jhon Cifuentes,MED,71,MC
-Barcelona de Guayaquil,9,Ariel Nahuelpan,DEL,72,EI
-Barcelona de Guayaquil,7,Janner Corozo,DEL,70,DC
-Barcelona de Guayaquil,12,Gabriel Cortez Jr,DEF,69,LI
-Barcelona de Guayaquil,14,Octávio Dos Santos,MED,70,VD
-Barcelona de Guayaquil,11,Adrián Ramírez,DEL,71,ED
-Barcelona de Guayaquil,17,Agustín Rodríguez,DEL,70,DC
-LDU Quito,1,Alexander Domínguez,POR,74,POR
-LDU Quito,13,Gonzalo Valle,POR,71,POR
-LDU Quito,2,Ricardo Adé,DEF,73,CE
-LDU Quito,3,Richard Schunke,DEF,72,LI
-LDU Quito,4,Luis Ayala,DEF,71,LD
-LDU Quito,5,Hugo Salazar,DEF,71,CE
-LDU Quito,8,Moisés Caicedo,MED,73,MCD
-LDU Quito,10,Alexander Alvarado,MED,73,MC
-LDU Quito,9,Álex Arce,DEL,74,DC
-LDU Quito,7,Paolo Guerrero,DEL,73,EI
-LDU Quito,11,Michael Hoyos,DEL,72,ED
-LDU Quito,6,Alejandro Cabeza,MED,72,MC
-LDU Quito,14,Jhon Cifuentes,MED,71,MC
-LDU Quito,17,Jhojan Julio,DEL,71,DC
-LDU Quito,16,Bryan Ramírez,MED,70,MP
-Independiente del Valle,1,Moisés Ramírez,POR,73,POR
-Independiente del Valle,13,Luis Segovia,POR,70,POR
-Independiente del Valle,2,Luis Fernando León,DEF,72,CE
-Independiente del Valle,3,Juan Cruz,DEF,71,LD
-Independiente del Valle,4,Anderson Julio,DEF,71,LI
-Independiente del Valle,5,Luis Segovia Jr,DEF,70,CE
-Independiente del Valle,8,Matías Fernández,MED,73,MP
-Independiente del Valle,10,Jhon Cifuentes,MED,72,MC
-Independiente del Valle,6,Lorenzo Faravelli,MED,72,MC
-Independiente del Valle,14,Alan Franco,MED,72,MCD
-Independiente del Valle,16,Kendry Páez,MED,74,MCD
-Independiente del Valle,9,Michael Hoyos,DEL,72,EI
-Independiente del Valle,7,Jonathan Bauman,DEL,72,ED
-Independiente del Valle,11,Tomás Chancalay,DEL,72,EI
-Independiente del Valle,17,Santiago Rodríguez,DEL,71,DC
+Barcelona de Guayaquil,1,José Contreras,POR,72,POR
+Barcelona de Guayaquil,13,José Angulo,POR,68,POR
+Barcelona de Guayaquil,22,José Gabriel Cevallos,POR,68,POR
+Barcelona de Guayaquil,14,Álex Rangel,DEF,74,CE
+Barcelona de Guayaquil,4,Gustavo Vallecilla,DEF,72,CE
+Barcelona de Guayaquil,15,Jonathan Perlaza,DEF,71,LI
+Barcelona de Guayaquil,18,Bryan Carabalí,DEF,71,LD
+Barcelona de Guayaquil,26,Byron Castillo,DEF,70,LD
+Barcelona de Guayaquil,27,Willian Vargas,DEF,68,LD
+Barcelona de Guayaquil,33,Javier Báez,DEF,67,CE
+Barcelona de Guayaquil,44,Jhonnier Chalá,DEF,67,CE
+Barcelona de Guayaquil,35,Jefferson Intriago,MED,72,MCD
+Barcelona de Guayaquil,32,Matías Lugo,MED,72,MCD
+Barcelona de Guayaquil,28,Jhonny Quiñónez,MED,71,MCD
+Barcelona de Guayaquil,23,Tomás Martínez,MED,69,MP
+Barcelona de Guayaquil,50,Johan García,MED,65,MP
+Barcelona de Guayaquil,2,Dixon Gaspar,MED,64,MC
+Barcelona de Guayaquil,11,Tomás Rodríguez,DEL,72,DC
+Barcelona de Guayaquil,16,Luis Cano,DEL,71,EI
+Barcelona de Guayaquil,51,Jefferson Wila,DEL,71,EI
+Barcelona de Guayaquil,21,Héctor Villalba,DEL,70,ED
+Barcelona de Guayaquil,7,Erick Mendoza,DEL,69,EI
+LDU Quito,1,Gonzalo Valle,POR,75,POR
+LDU Quito,12,Alexis Villa,POR,65,POR
+LDU Quito,22,Alexander Domínguez,POR,63,POR
+LDU Quito,57,Marcelo Weigandt,DEF,74,LD
+LDU Quito,44,Luis Segovia,DEF,72,CE
+LDU Quito,3,Richard Mina,DEF,71,CE
+LDU Quito,67,José Carabalí,DEF,71,LI
+LDU Quito,30,Gian Franco Allala,DEF,69,CE
+LDU Quito,33,Leonel Quiñónez,DEF,69,LI
+LDU Quito,28,Josué Cuero,DEF,68,LD
+LDU Quito,25,Patrick Ortíz,DEF,67,CE
+LDU Quito,7,Lucas Rodríguez,MED,75,MP
+LDU Quito,15,Gabriel Villamíl,MED,73,MC
+LDU Quito,99,Cristian Tobar,MED,73,MC
+LDU Quito,31,Juanse Rodríguez,MED,72,MCD
+LDU Quito,26,Iván Zambrano,MED,72,MCD
+LDU Quito,20,Fernando Cornejo,MED,72,MC
+LDU Quito,10,Alexander Alvarado,DEL,72,EI
+LDU Quito,23,Yerlin Quiñónez,DEL,72,EI
+LDU Quito,11,Michael Estrada,DEL,72,DC
+LDU Quito,13,Janner Corozo,DEL,71,ED
+LDU Quito,16,Deyverson,DEL,68,DC
+Independiente del Valle,1,Aldair Quintana,POR,72,POR
+Independiente del Valle,22,Guido Villar,POR,72,POR
+Independiente del Valle,70,Miguel Peralta,POR,68,POR
+Independiente del Valle,19,Layan Loor,DEF,74,LI
+Independiente del Valle,13,Daykol Romero,DEF,74,LD
+Independiente del Valle,14,Mateo Carabajal,DEF,72,CE
+Independiente del Valle,15,Gustavo Cortez,DEF,72,LI
+Independiente del Valle,4,Jhon Espinoza,DEF,70,LD
+Independiente del Valle,23,Juan Viacava,DEF,69,CE
+Independiente del Valle,33,Andy Velasco,DEF,69,CE
+Independiente del Valle,5,Richard Schunke,DEF,68,CE
+Independiente del Valle,7,Patrik Mercado,MED,78,MP
+Independiente del Valle,6,Jordy Alcívar,MED,75,MCD
+Independiente del Valle,28,Hugo Quintana,MED,75,MC
+Independiente del Valle,32,Jhegson Méndez,MED,72,MCD
+Independiente del Valle,10,Júnior Sornoza,MED,72,MP
+Independiente del Valle,8,Youri Ochoa,MED,69,MCD
+Independiente del Valle,31,Emerson Pata,DEL,76,EI
+Independiente del Valle,11,Matías Perelló,DEL,75,ED
+Independiente del Valle,16,Ronald Briones,DEL,74,EI
+Independiente del Valle,99,Djorkaeff Reasco,DEL,73,DC
+Independiente del Valle,17,Aron Rodríguez,DEL,72,EI
 Cerro Porteño,1,Roberto Fernández,POR,72,POR
 Cerro Porteño,13,Alexander Domínguez,POR,68,POR
 Cerro Porteño,2,Juan Patiño,DEF,72,CE

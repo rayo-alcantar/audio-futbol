@@ -66,6 +66,7 @@ class MainMenuScene:
             ("Liga 1 de Perú", lambda: start_new_club_competition(ctx, "liga1")),
             ("Liga Profesional Argentina", lambda: start_new_club_competition(ctx, "liga_argentina")),
             ("División Profesional de Bolivia", lambda: start_new_club_competition(ctx, "liga_bolivia")),
+            ("LigaPro de Ecuador", lambda: start_new_club_competition(ctx, "liga_pro_ecuador")),
             ("Brasileirão", lambda: _start_league_group(
                 ctx, "Brasileirão. Elige la división", ("brasileirao_a", "brasileirao_b")
             )),

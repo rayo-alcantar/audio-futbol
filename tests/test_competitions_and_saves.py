@@ -29,6 +29,7 @@ from audiofutbol.domain.competitions.club_tournaments import (
     LigaArgentina,
     LigaBolivia,
     LigaMX,
+    LigaProEcuador,
     PremierLeague,
 )
 from audiofutbol.domain.competitions.nations_league import NationsLeague
@@ -105,6 +106,7 @@ def test_all_club_competitions_simulate_and_serialize(tmp_path: Path) -> None:
         ("liga1_peru_2026.json", Liga1Peru),
         ("liga_argentina_2025.json", LigaArgentina),
         ("division_profesional_bolivia_2026.json", LigaBolivia),
+        ("liga_pro_ecuador_2026.json", LigaProEcuador),
         ("brasileirao_a_2026.json", BrasileiraoA),
         ("brasileirao_b_2026.json", BrasileiraoB),
     ]

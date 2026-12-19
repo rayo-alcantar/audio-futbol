@@ -12,7 +12,7 @@ Esta guía explica cómo preparar archivos de jugadores, clubes, selecciones, es
 ### Formatos y participantes
 
 - **Configurables:** liga a una o dos vueltas (con jornadas de descanso cuando el total es impar), liga seguida de eliminatorias, grupos de cuatro con dos clasificados por grupo y eliminación directa. Según el formato puedes elegir partido único, ida y vuelta, sede neutral o gol de visitante.
-- **Inspirados en formatos existentes:** Mundial, Liga de Naciones, Liga de Campeones, Liga MX, Liga 1 de Perú y Série B del Brasileirão. Estos usan el motor del modo oficial y conservan sus reglas específicas. La Liga de Campeones reutiliza la distribución de partidos del calendario incluido en el juego, no sus equipos; asigna los cupos según el orden de tu lista.
+- **Inspirados en formatos existentes:** Mundial, Liga de Naciones, Liga de Campeones, Liga MX, Liga 1 de Perú, LigaPro de Ecuador y Série B del Brasileirão. Estos usan el motor del modo oficial y conservan sus reglas específicas. La Liga de Campeones reutiliza la distribución de partidos del calendario incluido en el juego, no sus equipos; asigna los cupos según el orden de tu lista.
 - **Planteles:** los torneos pueden mezclar planteles de la comunidad y equipos oficiales del mismo tipo. No se mezclan clubes con selecciones nacionales.
 
 ### Revisión por el desarrollador
@@ -198,6 +198,8 @@ Si además de enviar el `.json` y el `.csv` quieres dejar la competición conect
    - Si es una liga de todos contra todos a ida y vuelta sin playoffs (38 o 34 jornadas), puedes heredar de `PremierLeague`.
    - Si es un torneo corto con liguilla de 8 equipos a ida y vuelta, puedes heredar de `LigaMX`.
    - Si es apertura + clausura con tabla acumulada y playoffs, puedes heredar de `Liga1Peru`.
+   - Si es una fase regular que se parte en hexagonales y cuadrangular con los puntos
+     arrastrados, puedes heredar de `LigaProEcuador`.
    - Si es una copa con grupos de 4 equipos y eliminatorias a ida y vuelta con final única, puedes heredar de `GroupCup`.
 2. `src/audiofutbol/domain/competitions/factory.py`:
    - Agrega la entrada en `CLUB_COMPETITIONS`, en `SAVE_SLOTS` y en `_CLASS_BY_TYPE`.

@@ -7,7 +7,10 @@ import random
 from typing import Any
 
 from audiofutbol.domain.competitions.nations_league import NationsLeague, VenueLookup
-from audiofutbol.domain.competitions.scheduling import group_schedule_patterns
+from audiofutbol.domain.competitions.scheduling import (
+    build_circle_schedule,
+    group_schedule_patterns,
+)
 from audiofutbol.domain.models import Team
 
 
@@ -1097,4 +1100,241 @@ class Liga1Peru(LigaMX):
         inst.clausura_winner = data.get("clausura_winner")
         inst.apertura_snapshot = data.get("apertura_snapshot", {})
         inst.bye_team = data.get("bye_team")
+        return inst
+
+
+class LigaProEcuador(LigaMX):
+    """LigaPro Serie A de Ecuador 2026: 16 clubs and two stages.
+
+    The initial stage is a 30-matchday double round-robin. Every club then keeps its
+    full tally and is split into three tables that play on: a six-club hexagonal for
+    the title and the Libertadores places, a four-club cuadrangular for the last
+    Sudamericana place, and a six-club hexagonal for the relegation fight, where the
+    bottom two go down.
+    """
+
+    KEY = "liga_pro_ecuador"
+    TITLE = "LigaPro de Ecuador"
+    LEAGUE_PHASE_LABEL = "la temporada"
+    ROUND_NAMES: dict[Any, str] = {}
+
+    INITIAL_ROUNDS = 30
+    FINAL_ROUNDS = 10
+    TITLE_SIZE = 6
+    CUAD_SIZE = 4
+    # The cuadrangular plays its six matchdays spread inside the ten-week final stage.
+    CUAD_SLOTS = (0, 1, 3, 4, 6, 8)
+
+    def __init__(
+        self,
+        data: dict[str, Any] | None,
+        teams_by_id: dict[str, Team],
+        user_team: Team,
+        _skip_init: bool = False,
+    ) -> None:
+        self._init_club_base(list(teams_by_id.values()), user_team)
+        self.groups = [self.teams]
+        self.rounds_count = self.INITIAL_ROUNDS
+        self.qualify_count = self.TITLE_SIZE
+        self.final_phase = False
+        self.descended: list[str] = []
+        if not _skip_init:
+            first_half = self._build_mx_schedule()
+            second_half = [[(b, a) for a, b in rnd] for rnd in first_half]
+            self.schedule = first_half + second_half
+            self.steps = [("liga", k) for k in range(self.INITIAL_ROUNDS)]
+            self._prepare_step()
+
+    # ------------------------------------------------------- Final stage setup
+    @staticmethod
+    def _double_rounds(teams: list[Team]) -> list[list[tuple[Team, Team]]]:
+        half = build_circle_schedule(teams, len(teams) - 1)
+        return half + [[(b, a) for a, b in rnd] for rnd in half]
+
+    @staticmethod
+    def _label_group(grp: list[Team], label: str) -> None:
+        for team in grp:
+            team.group = label
+
+    def _begin_final_phase(self, order: list[Team]) -> str:
+        title = order[: self.TITLE_SIZE]
+        cuad = order[self.TITLE_SIZE : self.TITLE_SIZE + self.CUAD_SIZE]
+        desc = order[self.TITLE_SIZE + self.CUAD_SIZE :]
+        self._label_group(title, "Hexagonal por el título")
+        self._label_group(cuad, "Cuadrangular por el cupo a la Sudamericana")
+        self._label_group(desc, "Hexagonal del descenso")
+        self.groups = [title, cuad, desc]
+
+        title_rounds = self._double_rounds(title)
+        cuad_rounds = self._double_rounds(cuad)
+        desc_rounds = self._double_rounds(desc)
+        merged: list[list[tuple[Team, Team]]] = []
+        for k in range(self.FINAL_ROUNDS):
+            pairs = list(title_rounds[k]) + list(desc_rounds[k])
+            if k in self.CUAD_SLOTS:
+                pairs += list(cuad_rounds[self.CUAD_SLOTS.index(k)])
+            merged.append(pairs)
+        self.schedule.extend(merged)
+        self.steps.extend(
+            ("liga", self.INITIAL_ROUNDS + k) for k in range(self.FINAL_ROUNDS)
+        )
+        self.final_phase = True
+
+        pos = self.ranking[self.user_team.name]
+        if self.user_team in title:
+            tail = (
+                f"{self.user_team.name} termina {pos} y juega el hexagonal por el título, "
+                "con los puntos que ya tiene."
+            )
+        elif self.user_team in cuad:
+            tail = (
+                f"{self.user_team.name} termina {pos} y juega el cuadrangular por el cupo "
+                "a la Copa Sudamericana, con los puntos que ya tiene."
+            )
+        else:
+            tail = (
+                f"{self.user_team.name} termina {pos} y juega el hexagonal del descenso, "
+                "con los puntos que ya tiene."
+            )
+        return (
+            f"Terminó la fase inicial. {title[0].name} la ganó, pero el título se define "
+            f"en el hexagonal. {tail}"
+        )
+
+    # ------------------------------------------------------- Phases & tables
+    def phase_name(self) -> str:
+        kind, data = self.steps[self.step_idx]
+        if kind != "liga":
+            return super().phase_name()
+        if data < self.INITIAL_ROUNDS:
+            return f"Fase inicial, fecha {data + 1} de {self.INITIAL_ROUNDS}"
+        label = self.user_team.group or "Fase final"
+        return f"{label}, fecha {data - self.INITIAL_ROUNDS + 1} de {self.FINAL_ROUNDS}"
+
+    def zone_label(self, rank: int, finished: bool) -> str:
+        return self._zone_for(self.user_team, rank, finished)
+
+    def _zone_for(self, team: Team, rank: int, finished: bool) -> str:
+        if not self.final_phase:
+            if rank <= self.TITLE_SIZE:
+                return (
+                    "Clasificado al hexagonal por el título"
+                    if finished
+                    else "En zona del hexagonal por el título"
+                )
+            if rank <= self.TITLE_SIZE + self.CUAD_SIZE:
+                return (
+                    "Clasificado al cuadrangular"
+                    if finished
+                    else "En zona del cuadrangular"
+                )
+            return "En zona del hexagonal del descenso"
+        label = team.group or ""
+        if label.startswith("Hexagonal por"):
+            if rank == 1:
+                return "Campeón" if finished else "Líder, pelea el título"
+            if rank == 2:
+                return "Subcampeón" if finished else "En zona de subcampeonato"
+            return "Cupo internacional"
+        if label.startswith("Cuadrangular"):
+            return (
+                "Gana el cupo a la Copa Sudamericana"
+                if finished and rank == 1
+                else "Pelea el cupo a la Copa Sudamericana"
+            )
+        if rank > self.TITLE_SIZE - 2:
+            return "Desciende a la Serie B" if finished else "Zona de descenso"
+        return "Pelea la permanencia"
+
+    def position_text(self) -> str:
+        rank, row = self.user_position()
+        zone = self.zone_label(rank, False)
+        zone_txt = f" {zone}." if zone else ""
+        size = len(self.group_of(self.user_team))
+        if self.final_phase:
+            scope = f"en la tabla del {self.user_team.group}"
+        else:
+            scope = "en la tabla de la fase inicial"
+        return (
+            f"{self.user_team.name} va en el puesto {rank} de {size} {scope}, "
+            f"con {row['pts']} puntos en {row['pj']} partidos, "
+            f"diferencia de goles {row['gf'] - row['gc']:+d}.{zone_txt}"
+        )
+
+    def table_lines(self) -> list[str]:
+        assert self.groups is not None
+        out: list[str] = []
+        finished = self.champion is not None
+        for grp in self.groups:
+            if len(self.groups) > 1:
+                out.append(f"{grp[0].group}.")
+            for idx, team in enumerate(self._sort_group(grp)):
+                row = self.table[team.name]
+                mine = ". Es tu equipo" if team is self.user_team else ""
+                out.append(
+                    f"{idx + 1}. {team.name}, {row['pts']} puntos, {row['pj']} jugados, "
+                    f"{row['g']} ganados, {row['e']} empatados, {row['p']} perdidos, "
+                    f"goles {row['gf']} a {row['gc']}, "
+                    f"diferencia {row['gf'] - row['gc']:+d}, fair play {row.get('fp', 0)}. "
+                    f"De local {row.get('lpts', 0)} puntos, de visitante "
+                    f"{row.get('vpts', 0)} puntos. "
+                    f"{self._zone_for(team, idx + 1, finished)}{mine}"
+                )
+        return out
+
+    def final_summary_lines(self) -> list[str]:
+        if not self.final_phase or not self.groups or len(self.groups) < 3:
+            return []
+        title, cuad, desc = self.groups
+        return [
+            f"Campeón: {title[0].name}. Subcampeón: {title[1].name}.",
+            "Cupos internacionales del hexagonal por el título: "
+            + ", ".join(t.name for t in title[:5])
+            + ".",
+            f"{cuad[0].name} gana el cupo a la Copa Sudamericana del cuadrangular.",
+            f"Descienden a la Serie B {desc[-1].name} y {desc[-2].name}.",
+        ]
+
+    # ------------------------------------------------------- Steps
+    def close_step(self) -> str:
+        kind, data = self.steps[self.step_idx]
+        notice = ""
+        if kind == "liga" and data == self.INITIAL_ROUNDS - 1:
+            order = self.standings()
+            self.ranking = {t.name: k + 1 for k, t in enumerate(order)}
+            notice = self._begin_final_phase(order)
+            self.step_idx += 1
+            self._prepare_step()
+            return notice
+        if kind == "liga" and data == len(self.steps) - 1:
+            return self._finish_season()
+        self.step_idx += 1
+        self._prepare_step()
+        return notice
+
+    def _finish_season(self) -> str:
+        assert self.groups is not None and len(self.groups) == 3
+        self.groups = [self._sort_group(grp) for grp in self.groups]
+        title, _, desc = self.groups
+        self.champion, self.runner_up = title[0], title[1]
+        self.descended = [desc[-1].name, desc[-2].name]
+        pos = self.user_position()[0]
+        group = self.user_team.group or ""
+        return (
+            f"Terminó la temporada. {self.user_team.name} termina en el puesto {pos} "
+            f"del {group}. {self.champion.name} es el campeón de la {self.TITLE}. "
+            f"Subcampeón: {self.runner_up.name}. Descienden {desc[-1].name} y "
+            f"{desc[-2].name}."
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        out = super().to_dict()
+        out.update({"final_phase": self.final_phase, "descended": self.descended})
+        return out
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> LigaProEcuador:
+        inst = super().from_dict(data)
+        inst.final_phase = bool(data.get("final_phase", False))
+        inst.descended = [str(name) for name in data.get("descended", [])]
         return inst

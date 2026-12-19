@@ -1,0 +1,152 @@
+{
+  "id": "liga_pro_ecuador_2026",
+  "nombre": "LigaPro de Ecuador 2026",
+  "version_datos": "2026-12-16",
+  "nota": "16 clubes de la Serie A. Fase inicial de 30 fechas todos contra todos a ida y vuelta; al terminarla los puntos se arrastran completos a la fase final, que reparte a los clubes en tres tablas: hexagonal por el título (1 a 6, 10 fechas), cuadrangular por el cupo a la Copa Sudamericana (7 a 10, 6 fechas) y hexagonal del descenso (11 a 16, 10 fechas). El campeón es el primero del hexagonal y descienden los dos últimos del hexagonal del descenso. Los 16 clubes traen plantilla real de la temporada 2026 en datos/clubes/liga_pro_ecuador_clubes.csv y en los archivos de copas.",
+  "equipos": [
+    {
+      "id": "independiente_del_valle",
+      "nombre": "Independiente del Valle",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 74,
+      "estadio": "Estadio Banco Guayaquil",
+      "ciudad": "Sangolquí"
+    },
+    {
+      "id": "ldu_quito",
+      "nombre": "LDU Quito",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 73,
+      "estadio": "Estadio Rodrigo Paz Delgado",
+      "ciudad": "Quito"
+    },
+    {
+      "id": "barcelona_guayaquil",
+      "nombre": "Barcelona de Guayaquil",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 72,
+      "estadio": "Estadio Monumental Banco Pichincha",
+      "ciudad": "Guayaquil"
+    },
+    {
+      "id": "emelec",
+      "nombre": "Emelec",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 71,
+      "estadio": "Estadio George Capwell",
+      "ciudad": "Guayaquil"
+    },
+    {
+      "id": "macara",
+      "nombre": "Macará",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio Bellavista",
+      "ciudad": "Ambato"
+    },
+    {
+      "id": "aucas",
+      "nombre": "Aucas",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio Gonzalo Pozo Ripalda",
+      "ciudad": "Quito"
+    },
+    {
+      "id": "orense",
+      "nombre": "Orense",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 70,
+      "estadio": "Estadio 9 de Mayo",
+      "ciudad": "Machala"
+    },
+    {
+      "id": "universidad_catolica_ecuador",
+      "nombre": "Universidad Católica del Ecuador",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 69,
+      "estadio": "Estadio Olímpico Atahualpa",
+      "ciudad": "Quito"
+    },
+    {
+      "id": "guayaquil_city",
+      "nombre": "Guayaquil City",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 69,
+      "estadio": "Estadio Christian Benítez",
+      "ciudad": "Guayaquil"
+    },
+    {
+      "id": "deportivo_cuenca",
+      "nombre": "Deportivo Cuenca",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 69,
+      "estadio": "Estadio Alejandro Serrano Aguilar",
+      "ciudad": "Cuenca"
+    },
+    {
+      "id": "libertad_fc",
+      "nombre": "Libertad FC",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 69,
+      "estadio": "Estadio Reina del Cisne",
+      "ciudad": "Loja"
+    },
+    {
+      "id": "leones_fc",
+      "nombre": "Leones FC",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 68,
+      "estadio": "Estadio Olímpico de Ibarra",
+      "ciudad": "Atuntaqui"
+    },
+    {
+      "id": "mushuc_runa",
+      "nombre": "Mushuc Runa",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 68,
+      "estadio": "Estadio Mushuc Runa",
+      "ciudad": "Ambato"
+    },
+    {
+      "id": "tecnico_universitario",
+      "nombre": "Técnico Universitario",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 68,
+      "estadio": "Estadio Bellavista",
+      "ciudad": "Ambato"
+    },
+    {
+      "id": "delfin",
+      "nombre": "Delfín",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 68,
+      "estadio": "Estadio Jocay",
+      "ciudad": "Manta"
+    },
+    {
+      "id": "manta_fc",
+      "nombre": "Manta FC",
+      "pais": "Ecuador",
+      "plantilla": [],
+      "nivel": 68,
+      "estadio": "Estadio Jocay",
+      "ciudad": "Manta"
+    }
+  ]
+}

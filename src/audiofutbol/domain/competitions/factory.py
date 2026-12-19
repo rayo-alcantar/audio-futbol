@@ -18,6 +18,7 @@ from audiofutbol.domain.competitions.club_tournaments import (
     LigaArgentina,
     LigaBolivia,
     LigaMX,
+    LigaProEcuador,
     PremierLeague,
 )
 from audiofutbol.domain.competitions.nations_league import NationsLeague
@@ -158,6 +159,20 @@ CLUB_COMPETITIONS: dict[str, ClubCompetitionSpec] = {
             "todos a ida y vuelta. No hay playoffs: el club que suma más puntos es el campeón."
         ),
     ),
+    "liga_pro_ecuador": ClubCompetitionSpec(
+        key="liga_pro_ecuador",
+        title="LigaPro de Ecuador",
+        menu_label="LigaPro de Ecuador",
+        json_filename="liga_pro_ecuador_2026.json",
+        cls=LigaProEcuador,
+        intro_text=(
+            "LigaPro de Ecuador 2026 con 16 clubes. La fase inicial son 30 fechas, todos "
+            "contra todos a ida y vuelta. Después los puntos se arrastran completos a la fase "
+            "final: los seis primeros juegan el hexagonal por el título, del séptimo al décimo "
+            "el cuadrangular por el cupo a la Sudamericana y los seis últimos el hexagonal del "
+            "descenso, donde los dos peores bajan a la Serie B."
+        ),
+    ),
     BrasileiraoA.KEY: ClubCompetitionSpec(
         key=BrasileiraoA.KEY,
         title=BrasileiraoA.TITLE,
@@ -203,6 +218,7 @@ SAVE_SLOTS: tuple[tuple[str, str], ...] = (
     ("liga1", "Liga 1 de Perú"),
     ("liga_argentina", "Liga Profesional Argentina"),
     ("liga_bolivia", "División Profesional de Bolivia"),
+    ("liga_pro_ecuador", "LigaPro de Ecuador"),
     (BrasileiraoA.KEY, CLUB_COMPETITIONS[BrasileiraoA.KEY].menu_label),
     (BrasileiraoB.KEY, CLUB_COMPETITIONS[BrasileiraoB.KEY].menu_label),
     ("copa_personalizada", "Copa personalizada"),
@@ -225,6 +241,7 @@ _CLASS_BY_TYPE: dict[str, type[Any]] = {
     "liga1": Liga1Peru,
     "liga_argentina": LigaArgentina,
     "liga_bolivia": LigaBolivia,
+    "liga_pro_ecuador": LigaProEcuador,
     BrasileiraoA.KEY: BrasileiraoA,
     BrasileiraoB.KEY: BrasileiraoB,
     "copa_personalizada": CopaPersonalizada,

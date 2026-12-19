@@ -70,6 +70,7 @@ También puedes iniciar desde terminal con `python -m audiofutbol`.
 | Liga 1 de Perú | 18 clubes | Apertura y Clausura (17 fechas cada uno con localías invertidas), tabla acumulada y playoffs por el título |
 | Liga Profesional Argentina | 20 clubes | 38 jornadas a ida y vuelta sin playoffs; zonas de Libertadores, Sudamericana y dos descensos |
 | División Profesional de Bolivia | 16 clubes | 30 jornadas a ida y vuelta sin playoffs; campeón el que suma más puntos |
+| LigaPro de Ecuador | 16 clubes | Fase inicial de 30 fechas a ida y vuelta y fase final con los puntos arrastrados: hexagonal por el título (1 a 6), cuadrangular por el cupo a la Sudamericana (7 a 10) y hexagonal del descenso (11 a 16, bajan dos) |
 | Brasileirão Série A 2026 | 20 clubes | 38 jornadas de ida y vuelta; campeón por puntos, zonas continentales y cuatro descensos |
 | Brasileirão Série B 2026 | 20 clubes | 38 jornadas de ida y vuelta; dos ascensos directos, dos por repechaje y cuatro descensos |
 | Copa de clubes personalizada | 8, 16, 32 o 64 clubes libres, con sede opcional en un país con liga | Primero eliges la sede y el estadio de la final, luego los clubes; grupos de 4 a una vuelta (3 partidos) y eliminatorias |

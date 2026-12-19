@@ -1,6 +1,6 @@
 JUGADORES REALES DE LOS CLUBES
 
-Pon aqui uno o varios archivos .csv con los jugadores de los clubes de la Liga de Campeones, la Copa Libertadores, la Copa Sudamericana, la Copa Interamericana y la Liga MX.
+Pon aqui uno o varios archivos .csv con los jugadores de los clubes de la Liga de Campeones, la Copa Libertadores, la Copa Sudamericana, la Copa Interamericana, la Liga MX y las ligas nacionales de clubes.
 Tienen el mismo formato que los de la carpeta datos (mira datos\FORMATO.txt).
 El nombre del club en la columna del equipo debe ser el mismo que usa el juego, por ejemplo: Real Madrid, Bayern de Múnich, Flamengo, Estudiantes de La Plata, Puebla.
 Si no hay columna de equipo, se usa el nombre del archivo como club.
@@ -20,3 +20,6 @@ bolivia_clubes.csv: Blooming con plantilla real. Bolivar, The Strongest y Always
 africa_clubes.csv: Mamelodi Sundowns con la plantilla actual.
 IMPORTANTE: los CSV de esta carpeta se fusionan por club. Un club debe vivir en un solo archivo.
 Para agregar un club propio escribe al menos 11 jugadores en cualquier CSV y aparecera en todos los selectores de torneos personalizados.
+
+v0.20.0
+liga_pro_ecuador_clubes.csv: los 11 clubes de la LigaPro de Ecuador 2026 que no estaban en las copas (Macará, Orense, Universidad Católica del Ecuador, Guayaquil City, Deportivo Cuenca, Libertad FC, Leones FC, Mushuc Runa, Técnico Universitario, Delfín y Manta FC). Barcelona de Guayaquil, Emelec, Independiente del Valle, LDU Quito y Aucas ya viven en libertadores_clubes.csv y sudamericana_clubes.csv, y ahi se actualizaron sus plantillas 2026. Cada club trae 22 jugadores.

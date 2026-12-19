@@ -71,6 +71,7 @@ def test_load_all_competition_jsons() -> None:
         ("liga1_peru_2026.json", 18),
         ("liga_argentina_2025.json", 20),
         ("division_profesional_bolivia_2026.json", 16),
+        ("liga_pro_ecuador_2026.json", 16),
         ("clubes_europa_extra.json", 27),
     ):
         data, eqs = load_competition_data(paths, filename)
