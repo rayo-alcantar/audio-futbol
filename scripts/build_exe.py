@@ -62,7 +62,7 @@ def _build_env() -> dict[str, str]:
     return env
 
 
-def _verify_bundled_dlls(exe: Path) -> None:
+def _verify_bundled_dlls(exe: Path, *, voices: bool = False) -> None:
     """Fail the build when a runtime DLL that the game needs was not bundled."""
     from PyInstaller.archive.readers import CArchiveReader
 
@@ -72,6 +72,8 @@ def _verify_bundled_dlls(exe: Path) -> None:
         for stem in REQUIRED_BUNDLED_DLLS
         if not any(Path(name).name.startswith(stem) and name.endswith(".dll") for name in names)
     ]
+    if voices and not any(name.replace("\\", "/").endswith("/espeak-ng-data/phontab") for name in names):
+        raise RuntimeError("Piper is missing the eSpeak pronunciation data (phontab).")
     if missing:
         raise RuntimeError(
             "The executable is missing required DLLs: "
@@ -84,7 +86,7 @@ def _voice_args() -> list[str]:
     """Bundle Piper (code, espeak data, onnxruntime) when it is installed."""
     try:
         import onnxruntime  # noqa: F401
-        import piper  # noqa: F401
+        from piper import PiperVoice
     except Exception:
         return []
     return [
@@ -92,8 +94,9 @@ def _voice_args() -> list[str]:
         "piper",
         "--hidden-import",
         "audiofutbol.engine.tts.piper_worker",
+        # Newer releases keep piper as an alias and ship eSpeak under piper_tts.
         "--collect-all",
-        "piper",
+        PiperVoice.__module__.split(".")[0],
         "--collect-all",
         "onnxruntime",
     ]
@@ -109,6 +112,7 @@ def main() -> None:
         if folder.exists():
             shutil.rmtree(folder)
 
+    voice_args = _voice_args()
     cmd = [
         sys.executable,
         "-m",
@@ -125,7 +129,7 @@ def main() -> None:
         "comtypes",
         "--hidden-import",
         "comtypes.client",
-        *_voice_args(),
+        *voice_args,
         str(root / "jugar.pyw"),
     ]
     subprocess.run(cmd, cwd=root, check=True, env=_build_env())
@@ -133,7 +137,7 @@ def main() -> None:
     exe = dist_dir / "AudioFutbol.exe"
     if not exe.is_file():
         raise FileNotFoundError(f"Expected executable was not created: {exe}")
-    _verify_bundled_dlls(exe)
+    _verify_bundled_dlls(exe, voices=bool(voice_args))
 
     portable_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(exe, portable_dir / "AudioFutbol.exe")
