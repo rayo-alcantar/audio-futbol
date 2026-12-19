@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Canonical engineering ruleset and architectural contract for AI coding agents and contributors working on **AudioFútbol** (`v0.20.1`, Python 3.10+ / Conda `futbol`).
+Canonical engineering ruleset and architectural contract for AI coding agents and contributors working on **AudioFútbol** (`v0.20.2`, Python 3.10+ / Conda `futbol`).
 
 ## Project Overview
 
