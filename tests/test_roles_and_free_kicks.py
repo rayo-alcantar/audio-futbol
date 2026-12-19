@@ -257,3 +257,33 @@ def test_shot_under_the_wall_says_the_wall_jumps_and_the_crocodile_steals_the_ba
     engine.set_pieces._direct_free_kick(0, engine.state.xi[0][5], 2, 4, 8, wall_ground=True)
     assert any("por debajo de la barrera" in m for m in io.messages)
     assert any("El cocodrilo se tira al piso" in m for m in io.messages)
+
+
+def test_ambient_fouls_keep_the_carriers_half_for_both_teams(monkeypatch):
+    engine, _ = _engine()
+    calls = []
+    monkeypatch.setattr(engine.set_pieces, "foul", lambda side, zone, *args, **kw: calls.append((side, zone)))
+    for side in (0, 1):
+        for zone in (1, 2):
+            engine.state.set_possession(side, zone)
+            engine._ambient_foul()
+            assert calls[-1] == (1 - side, zone)
+
+
+def test_substitution_announces_out_of_position_before_confirmation(monkeypatch):
+    engine, io = _engine()
+    defender = next(p for p in engine.state.xi[0] if p.position == "DEF")
+    choices = engine.subs.eligible_replacements(0, defender)
+    striker = next(i for i, p in enumerate(choices) if p.position == "DEL")
+    prompts = []
+
+    def choose(title, options):
+        if title.startswith("Sale "):
+            assert "fuera de puesto" in options[striker]
+            return striker
+        return 1
+
+    monkeypatch.setattr(io, "choose", choose)
+    monkeypatch.setattr(io, "confirm", lambda message: prompts.append(message) or True)
+    assert engine.subs.open_substitution_menu(forced_out=defender)
+    assert "fuera de puesto y con menor rendimiento" in prompts[0]

@@ -1082,7 +1082,7 @@ class MatchEngine:
 
         # 1) Clean interception between the lines
         if roll < max(0.14, min(0.55, strength)):
-            target_z = 2 if (self.state.block_solidity >= 2 and self.state.roll(0.45)) else 1
+            target_z = 3 - rz
             bonus = 0.08 if self.state.block_solidity >= 2 else 0.0
             msg = self.narrator.say(
                 "block_intercept", def_=defender.name, riv=carrier.name
@@ -1281,7 +1281,7 @@ class MatchEngine:
             )
             if self.state.roll(base + 0.13 + self.state.duel_advantage(defender, carrier) * 0.45):
                 msg = self.narrator.say("press_win", def_=defender.name, riv=carrier.name, rival=rival)
-                self._recover_ball(msg, 2 if self.state.roll(0.38) else 1, player=defender, space_bonus=0.07)
+                self._recover_ball(msg, 3 - rz, player=defender, space_bonus=0.07)
             else:
                 self._speak(self.narrator.say("press_fail", riv=carrier.name, rival=rival))
                 self._rival_advance(2 if self.state.roll(0.38 + behind_risk) else 1)
@@ -1293,7 +1293,7 @@ class MatchEngine:
             self._speak(f"Sales a marcar: {defender.name} va a por {carrier.name}.")
             if self.state.roll(base + 0.09 + duel * 0.65):
                 msg = self.narrator.say("mark_win", def_=defender.name, riv=carrier.name)
-                self._recover_ball(msg, 2 if self.state.roll(0.28) else 1, player=defender)
+                self._recover_ball(msg, 3 - rz, player=defender)
             elif self.state.roll(0.07 * self.state.weather.slide_foul_mod):
                 self._speak(f"{defender.name} llega tarde al marcaje.")
                 self.set_pieces.foul(0, rz, "normal")
@@ -1324,7 +1324,7 @@ class MatchEngine:
             if self.state.roll(clean_prob):
                 self._recover_ball(
                     f"¡Barrida limpia de {defender.name}! Roba el balón a {carrier.name}.",
-                    1,
+                    3 - rz,
                     player=defender,
                 )
             elif self.state.roll(0.68 * self.state.weather.slide_foul_mod):
@@ -1349,8 +1349,8 @@ class MatchEngine:
         carrier_team = self.state.possession
         offender = 1 - carrier_team
         victim = self.state.ensure_ball_carrier(carrier_team)
-        zr = self.state.zone if carrier_team == 0 else 3 - self.state.zone
-        zr = max(0, min(3, zr))
+        # Zones already follow the side in possession, including the visitors.
+        zr = self.state.zone
         edge = False
         if zr >= 3 and not self.state.roll(0.12):
             zr = 2  # inside the box a penalty stays rare; otherwise it is a free kick at the edge
@@ -1377,7 +1377,7 @@ class MatchEngine:
             offender = 1 - self.state.possession
             self._speak(f"Minuto {self.state.minute_text()}.")
             self.set_pieces.foul(
-                offender, 1, "barrida" if self.state.roll(0.45) else "normal",
+                offender, self.state.zone, "barrida" if self.state.roll(0.45) else "normal",
                 victim=self.state.ensure_ball_carrier(self.state.possession),
             )
             return
@@ -1392,7 +1392,8 @@ class MatchEngine:
                 ganador=self.state.team_name(winner_idx),
             )
         )
-        self.state.set_possession(winner_idx, 1, lane=0, carrier=winner_player)
+        zone = self.state.zone if winner_idx == self.state.possession else 3 - self.state.zone
+        self.state.set_possession(winner_idx, zone, lane=0, carrier=winner_player)
 
     def _unexpected_pitch_incident(self) -> None:
         """Emergent unscripted pitch moment (slip under pressure or sudden space opening)."""

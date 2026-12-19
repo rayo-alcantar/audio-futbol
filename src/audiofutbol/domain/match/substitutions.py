@@ -250,10 +250,12 @@ class SubstitutionManager:
                     return False
                 continue
 
+            slot = self.state.slot_code(out_player)
             idx_in = self.io.choose(
                 f"Sale {out_player.name}. ¿Quién entra?",
                 [
                     f"{p.name}, {preferred_role_text(p)}, calidad {p.overall}"
+                    f"{', fuera de puesto si cubre a ' + out_player.name if fit(p, slot) < 0.7 else ''}"
                     f"{yellow_card_badge(p, limit=self.state.yellow_card_limit)}"
                     for p in candidates
                 ],
@@ -295,6 +297,8 @@ class SubstitutionManager:
                 if chosen_role != in_player.position
                 else f"en su posición natural de {POSITION_NAMES_ES[in_player.position]}"
             )
+            if chosen_role == out_role and fit(in_player, slot) < 0.7:
+                role_desc = f"como {self.state.slot_text(out_player)}, fuera de puesto y con menor rendimiento"
             if self.io.confirm(
                 f"Sale {out_player.name} y entra {in_player.name} {role_desc}. ¿Confirmas el cambio?"
             ):
