@@ -63,7 +63,14 @@ def test_initial_phase_then_three_final_groups() -> None:
     assert len(league.steps) == 40
     assert len(league.schedule) == 40
     assert [len(grp) for grp in league.groups] == [6, 4, 6]
-    assert league.phase_name().startswith("Hexagonal por el título")
+    # The simulated user can finish in any group. Check every club against its rank.
+    labels = ("Hexagonal por el título", "Cuadrangular por el cupo a la Sudamericana", "Hexagonal del descenso")
+    for club in league.teams:
+        rank = league.ranking[club.name]
+        group_index = 0 if rank <= 6 else 1 if rank <= 10 else 2
+        assert club in league.groups[group_index]
+        assert club.group == labels[group_index]
+    assert league.phase_name() == f"{league.user_team.group}, fecha 1 de 10"
     # every club keeps the full tally from the initial stage
     assert all(row["pj"] == 30 for row in league.table.values())
 
