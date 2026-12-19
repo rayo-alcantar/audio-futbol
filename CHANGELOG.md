@@ -1,5 +1,12 @@
 # Changelog
 
+## Sin publicar
+
+- **Volumen más alto al 100 por ciento:** con todos los controles al máximo, los efectos sonaban entre 8 y 14 dB por debajo del lector de pantalla, porque cada tipo de sonido tenía un techo fijo muy bajo. Ahora el 100 por ciento reproduce los efectos a su nivel igualado, y el ambiente de tribuna, las reacciones del público y la música suben en la misma proporción. Si ahora te parece fuerte, baja el volumen maestro en Opciones, Audio.
+- **Música del menú audible:** la pista del menú estaba grabada casi 27 dB más baja que el resto de la música, así que casi no se oía. Se normalizó al mismo nivel que los temas del partido.
+- **Ambiente de tribuna largo para quienes actualizan:** el actualizador conserva tu `sonidos.txt`, así que quien venía de una versión anterior seguía con el ambiente corto y nunca escuchaba el de 12 minutos. Ahora, si tu `sonidos.txt` es el original de una versión anterior y no lo editaste, el juego lo cambia solo por el nuevo. Si lo editaste, se respeta: para usar el ambiente largo cambia la línea de `tribuna` por `tribuna = tribuna_ambiente_larga`. La copia del mapa original está en `datos/sonidos_predeterminados.txt`.
+- **Volúmenes iniciales nuevos:** la configuración que venía con el juego dejaba el ambiente de tribuna al 5 por ciento, inaudible, y los efectos al 40 por ciento. Ahora empieza con maestro al 80, música al 70, efectos al 80, ambiente al 60 y reacciones al 60 por ciento. Si nunca cambiaste esos tres controles (maestro, efectos y ambiente), se ajustan solos una vez; si los cambiaste, se conservan.
+
 ## v0.20.1
 
 - **Reinicio tras actualizar desde el juego:** después de instalar una actualización, el juego se reabría con el error «Failed to load Python DLL ... python312.dll». El ejecutable nuevo intentaba usar la carpeta temporal de la versión anterior, que ya se había borrado al cerrarse. Ahora el actualizador lo abre como una instancia nueva. La corrección se aplica a partir de las actualizaciones que se instalen desde esta versión; si te pasó antes, cierra el aviso y abre `AudioFutbol.exe` otra vez: la actualización ya quedó instalada.

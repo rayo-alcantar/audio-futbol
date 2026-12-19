@@ -9,6 +9,19 @@ from pathlib import Path
 from typing import Any
 
 
+# Volume scale of the saved sliders. Scale 2 (v0.20.2) raised the gain at 100%; older
+# files are migrated once in `GameConfig.load`.
+VOLUME_SCALE = 2
+
+# Volumes shipped in config.json up to v0.20.1. A file that still holds one of them was
+# never adjusted by the player, and the ambience at 5% was inaudible, so it is upgraded.
+_LEGACY_SHIPPED_VOLUMES: dict[str, float] = {
+    "vol_maestro": 0.65,
+    "vol_efectos": 0.40,
+    "vol_ambiente": 0.05,
+}
+
+
 def _clamp_unit_float(value: Any, default: float) -> float:
     """Convert value to a finite float in [0.0, 1.0], falling back to default."""
     if isinstance(value, bool):
@@ -26,13 +39,13 @@ def _clamp_unit_float(value: Any, default: float) -> float:
 class GameConfig:
     """User-configurable audio, gameplay, and accessibility settings."""
 
-    vol_maestro: float = 0.65
-    vol_musica: float = 0.35
-    vol_efectos: float = 0.50
+    vol_maestro: float = 0.80
+    vol_musica: float = 0.70
+    vol_efectos: float = 0.80
     musica: bool = True
     turno_seg: int = 60
-    vol_ambiente: float = 0.25
-    vol_reacciones: float = 0.40
+    vol_ambiente: float = 0.60
+    vol_reacciones: float = 0.60
     igualar_volumen: bool = True
     dispositivo_audio: str = ""
     vol_cabina: float = 0.80
@@ -47,13 +60,16 @@ class GameConfig:
     braille: bool = True
     buscar_actualizaciones_al_iniciar: bool = True
     version_omitida: str = ""
+    escala_volumen: int = VOLUME_SCALE
 
     def clamp(self) -> None:
-        self.vol_maestro = _clamp_unit_float(self.vol_maestro, 0.65)
-        self.vol_musica = _clamp_unit_float(self.vol_musica, 0.35)
-        self.vol_efectos = _clamp_unit_float(self.vol_efectos, 0.50)
-        self.vol_ambiente = _clamp_unit_float(self.vol_ambiente, 0.25)
-        self.vol_reacciones = _clamp_unit_float(self.vol_reacciones, 0.40)
+        self.vol_maestro = _clamp_unit_float(self.vol_maestro, 0.80)
+        self.vol_musica = _clamp_unit_float(self.vol_musica, 0.70)
+        self.vol_efectos = _clamp_unit_float(self.vol_efectos, 0.80)
+        self.vol_ambiente = _clamp_unit_float(self.vol_ambiente, 0.60)
+        self.vol_reacciones = _clamp_unit_float(self.vol_reacciones, 0.60)
+        if isinstance(self.escala_volumen, bool) or not isinstance(self.escala_volumen, int):
+            self.escala_volumen = VOLUME_SCALE
         self.igualar_volumen = (
             self.igualar_volumen if isinstance(self.igualar_volumen, bool) else True
         )
@@ -101,6 +117,7 @@ class GameConfig:
             "braille": self.braille,
             "buscar_actualizaciones_al_iniciar": self.buscar_actualizaciones_al_iniciar,
             "version_omitida": self.version_omitida,
+            "escala_volumen": self.escala_volumen,
         }
 
     @classmethod
@@ -113,10 +130,22 @@ class GameConfig:
                 for key in cfg.to_dict():
                     if key in raw:
                         setattr(cfg, key, raw[key])
+                if "escala_volumen" not in raw:
+                    cfg._upgrade_legacy_volumes(raw)
         except Exception:
             pass
         cfg.clamp()
         return cfg
+
+    def _upgrade_legacy_volumes(self, raw: dict[str, Any]) -> None:
+        """Move sliders left at the old shipped values to the current defaults (once)."""
+        defaults = GameConfig()
+        for key, legacy in _LEGACY_SHIPPED_VOLUMES.items():
+            value = raw.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if math.isclose(float(value), legacy, abs_tol=1e-6):
+                    setattr(self, key, getattr(defaults, key))
+        self.escala_volumen = VOLUME_SCALE
 
     def save(self, path: Path) -> bool:
         self.clamp()

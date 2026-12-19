@@ -191,8 +191,8 @@ def test_config_load_recovers_from_corrupted_field_types(tmp_path: Path) -> None
     )
 
     loaded = GameConfig.load(cfg_file)
-    assert loaded.vol_maestro == 0.65
-    assert loaded.vol_musica == 0.35
+    assert loaded.vol_maestro == 0.80
+    assert loaded.vol_musica == 0.70
     assert loaded.turno_seg == 60
     assert loaded.var is False
     assert loaded.braille is True
@@ -405,7 +405,7 @@ def test_loudness_gain_matches_quiet_and_loud_samples_within_clamps() -> None:
 
     quiet = array.array("h", [300, -300] * 2000)  # about -40 dBFS
     loud = array.array("h", [20000, -20000] * 2000)  # about -4 dBFS
-    target = array.array("h", [3277, -3277] * 2000)  # about -20 dBFS
+    target = array.array("h", [4125, -4125] * 2000)  # about -18 dBFS
 
     assert loudness_gain_for_samples(quiet) == LOUDNESS_MAX_GAIN
     assert loudness_gain_for_samples(loud) == LOUDNESS_MIN_GAIN
@@ -461,19 +461,20 @@ def test_loudness_gain_is_applied_and_can_be_disabled() -> None:
     cfg = GameConfig(vol_maestro=1.0, vol_efectos=1.0)
     audio, mock_sound = _mock_audio_engine(cfg)
     audio._pygame.mixer.get_init.return_value = (44100, -16, 2)  # type: ignore[attr-defined]
-    mock_sound.get_raw.return_value = array.array("h", [300, -300] * 2000).tobytes()  # type: ignore[attr-defined]
+    # A loud file (about -4 dBFS) is brought down to the common level.
+    mock_sound.get_raw.return_value = array.array("h", [20000, -20000] * 2000).tobytes()  # type: ignore[attr-defined]
     channel = MagicMock()
     mock_sound.play.return_value = channel  # type: ignore[attr-defined]
 
     audio.play_sfx("balon")
-    boosted, _ = channel.set_volume.call_args[0]
+    matched, _ = channel.set_volume.call_args[0]
 
     cfg.igualar_volumen = False
     audio.play_sfx("balon")
     plain, _ = channel.set_volume.call_args[0]
 
     assert abs(plain - MASTER_SFX_HEADROOM) < 1e-6
-    assert boosted > plain
+    assert matched < plain
 
 
 def test_output_device_is_requested_and_falls_back_to_default() -> None:
@@ -509,7 +510,7 @@ def test_config_clamps_new_audio_fields_from_corrupted_json(tmp_path: Path) -> N
         encoding="utf-8",
     )
     loaded = GameConfig.load(cfg_path)
-    assert loaded.vol_reacciones == 0.40
+    assert loaded.vol_reacciones == 0.60
     assert loaded.igualar_volumen is True
     assert loaded.dispositivo_audio == ""
 

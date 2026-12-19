@@ -14,6 +14,7 @@ from audiofutbol.data.csv_loader import load_extra_national_teams, load_national
 from audiofutbol.data.save_manager import SaveManager
 from audiofutbol.engine.audio import AudioEngine
 from audiofutbol.engine.config import GameConfig
+from audiofutbol.engine.sound_map import refresh_default_sound_map
 from audiofutbol.engine.paths import AppPaths
 from audiofutbol.engine.phrases import PhraseLibrary
 from audiofutbol.engine.tts.piper_voices import PiperVoiceBank
@@ -53,6 +54,7 @@ class AudioFutbolApp:
         self.logger = _configure_logging(self.paths)
         self._fault_file = self._enable_fault_log()
         self.config = GameConfig.load(self.paths.config_file)
+        refresh_default_sound_map(self.paths)
         self.speech = create_default_speech_service(
             self.paths.dll_search_dirs(),
             braille_enabled=self.config.braille,

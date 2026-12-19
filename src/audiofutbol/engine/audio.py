@@ -97,9 +97,12 @@ SOUND_FALLBACKS: dict[str, str] = {
     "volado": "sorteo",
 }
 
-MASTER_SFX_HEADROOM = 0.40
-MASTER_MUSIC_HEADROOM = 0.34
-MASTER_CROWD_HEADROOM = 0.20
+# Gain at 100% on every slider. Loudness matching already brings effects to a common
+# level, so 100% must play them at that level; the old 0.20-0.40 ceilings left the whole
+# game 8-14 dB under the screen reader even with every slider maxed out.
+MASTER_SFX_HEADROOM = 1.0
+MASTER_MUSIC_HEADROOM = 0.80
+MASTER_CROWD_HEADROOM = 0.70
 MASTER_VOICE_HEADROOM = 0.45
 VOLUME_CURVE_EXPONENT = 2.2
 
@@ -114,7 +117,7 @@ GOAL_DUCK_FADE_MS = 220
 
 # Loudness matching: files are peak-normalized, so their perceived level differs by
 # more than 15 dB. Each sound is scaled toward a common RMS target when loaded.
-LOUDNESS_TARGET_DBFS = -20.0
+LOUDNESS_TARGET_DBFS = -18.0
 LOUDNESS_MIN_GAIN = 0.35
 LOUDNESS_MAX_GAIN = 2.0
 LOUDNESS_MAX_SAMPLES = 60_000
