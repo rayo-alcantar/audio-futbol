@@ -68,6 +68,17 @@ def test_import_one_roster_from_csv_keeps_roles_and_rejects_wrong_team(tmp_path:
         read_roster_csv(path, "Otro club")
 
 
+def test_river_plate_preserves_sided_centre_backs_in_editor_and_league():
+    paths = AppPaths.detect()
+    roster = read_roster_csv(paths.clubs_dir / "liga_argentina_2025.csv", "River Plate")
+    team = load_registered_club_field(paths, "liga_argentina")[2]["river_plate"]
+    assert len(roster) == len(team.players) == 28
+    assert {p.role for p in roster} >= {"CEI", "CED"}
+    assert {p.number: (p.name, p.role, p.overall) for p in roster} == {
+        p.number: (p.name, p.puesto, p.overall) for p in team.players
+    }
+
+
 def test_zip_contains_only_portable_data_and_clones_embedded_teams(tmp_path: Path) -> None:
     official = create_generic_team("Club oficial", 68)
     custom = _club()

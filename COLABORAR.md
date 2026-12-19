@@ -80,7 +80,7 @@ Universitario,17,José Rivera,DEL,68,ED
   - `MED` (mediocampistas): al menos 5 o 6.
   - `DEL` (delanteros): al menos 3 o 4.
 - Posiciones válidas: `POR`, `DEF`, `MED`, `DEL` (también acepta `GK`, `CB`, `RB`, `LB`, `CM`, `CDM`, `CAM`, `RW`, `LW`, `ST`, o `portero`, `defensa`, `medio`, `delantero`).
-- Puesto concreto opcional (`puesto`): `POR`, `LI`, `LD`, `CE` (`DFC`), `MCD`, `MC`, `MP`, `VI`, `VD`, `EI`, `ED`, `DC`, `SD`. Si se omite, el juego usa su lista de jugadores conocidos o estima un puesto estable por nombre.
+- Puesto concreto opcional (`puesto`): `POR`, `LI`, `LD`, `CE` (`DFC`), `CEI` (central izquierdo), `CED` (central derecho), `MCD`, `MC`, `MP`, `VI`, `VD`, `EI`, `ED`, `DC`, `SD`. Si se omite, el juego usa su lista de jugadores conocidos o estima un puesto estable por nombre.
 - Calidad (`calidad`): número entero de 1 a 99. Guía orientativa de niveles:
   - 85 a 92: estrellas mundiales.
   - 78 a 84: titulares de grandes ligas europeas o figuras continentales.

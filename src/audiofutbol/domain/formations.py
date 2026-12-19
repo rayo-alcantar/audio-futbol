@@ -264,7 +264,7 @@ _CSV_TABLE: dict[str, str] = {
     "por": "POR", "gk": "POR", "portero": "POR", "arquero": "POR",
     "li": "LI", "lti": "LI", "lb": "LI", "lwb": "LI", "lateralizquierdo": "LI",
     "ld": "LD", "ldd": "LD", "rb": "LD", "rwb": "LD", "lateralderecho": "LD",
-    "dfc": "CE", "cb": "CE", "ce": "CE", "central": "CE",
+    "dfc": "CE", "cb": "CE", "ce": "CE", "central": "CE", "cei": "CEI", "ced": "CED",
     "mcd": "MCD", "cdm": "MCD", "pivote": "MCD",
     "mc": "MC", "cm": "MC", "mco": "MP", "cam": "MP", "mp": "MP", "mediapunta": "MP",
     "mi": "VI", "lm": "VI", "vi": "VI", "md": "VD", "rm": "VD", "vd": "VD",
