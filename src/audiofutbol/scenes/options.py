@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
+from audiofutbol.engine.audio_packs import CROWD_FOLDERS, TRACKS_PER_PACK
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.updater_scene import check_audio_packs, run_manual_update_check
 from audiofutbol.ui.rules_text import REGLAS
@@ -196,6 +197,16 @@ def _run_audio_options(ctx: GameContext) -> None:
         ctx.audio.play_sfx("balon")
         return f"Volumen de efectos: {round(cfg.vol_efectos * 100)} por ciento"
 
+    def crowd_label() -> str:
+        if not cfg.tribunas:
+            return "Ambiente de tribuna: clásico, incluido en el juego"
+        return (f"Tribunas variadas: {cfg.tribunas} de {len(CROWD_FOLDERS)} paquetes, "
+                f"hasta {cfg.tribunas * TRACKS_PER_PACK} pistas. Revisa los audios en Actualizaciones.")
+
+    def adjust_crowd(delta: int) -> str:
+        cfg.tribunas = (cfg.tribunas + delta) % (len(CROWD_FOLDERS) + 1)
+        return crowd_label()
+
     def adjust_ambience(delta: int) -> str:
         cfg.vol_ambiente = _step_volume(cfg.vol_ambiente, delta)
         ctx.audio.play_sfx("tribuna")
@@ -283,6 +294,7 @@ def _run_audio_options(ctx: GameContext) -> None:
             on_adjust=adjust_booth,
             on_select=slider_hint,
         ),
+        _OptionItem(label=crowd_label, on_adjust=adjust_crowd),
     ]
     _run_section_menu(
         ctx,
@@ -410,7 +422,7 @@ def _run_update_options(ctx: GameContext) -> None:
             on_adjust=toggle_auto_update,
         ),
         _OptionItem(
-            label=lambda: "Revisar audios opcionales de cabina y frases",
+            label=lambda: "Revisar audios opcionales de cabina, frases y tribunas",
             on_select=lambda: check_audio_packs(ctx),
         ),
     ]

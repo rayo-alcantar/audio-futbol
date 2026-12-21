@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shutil
 import threading
 from typing import Any
 
@@ -179,7 +180,7 @@ def run_manual_update_check(ctx: GameContext) -> None:
         "Buscando actualizaciones en GitHub...",
     )
 
-    if ctx.config.cabina or ctx.config.frases:
+    if ctx.config.cabina or ctx.config.frases or ctx.config.tribunas:
         check_audio_packs(ctx)
 
     if res.status == "error":
@@ -207,11 +208,19 @@ def run_manual_update_check(ctx: GameContext) -> None:
 def check_audio_packs(ctx: GameContext) -> None:
     """Offer independent downloads only for options the player has enabled."""
     enabled = [key for key in audio_packs.FOLDERS if getattr(ctx.config, key)]
-    if not enabled:
-        ctx.ui.speak("No hay audios opcionales activados. Puedes elegirlos en Opciones, Partido y reglas.")
+    if not enabled and not ctx.config.tribunas:
+        ctx.ui.speak("Elige tribunas en Audio, o cabina y frases en Partido y reglas.")
         return
+    if enabled:
+        _check_group(ctx, enabled, crowd=False)
+    if ctx.config.tribunas:
+        _check_group(ctx, audio_packs.crowd_keys(ctx.config.tribunas), crowd=True)
+
+
+def _check_group(ctx: GameContext, enabled: list[str], *, crowd: bool) -> None:
     root = ctx.paths.base_dir
-    title = "Comprobando los audios activados."
+    group = "las tribunas" if crowd else "las voces y frases activadas"
+    title = f"Comprobando {group}."
     ctx.ui.speak(title)
     try:
         packs = _run_in_background_preserving_window(ctx, lambda: audio_packs.pending(root, enabled), title)
@@ -219,13 +228,31 @@ def check_audio_packs(ctx: GameContext) -> None:
         raise
     except Exception:
         logging.getLogger("audiofutbol").exception("Audio manifest check failed")
-        ctx.ui.speak("No se pudo comprobar el catálogo de audios. Puedes volver a intentarlo en Actualizaciones.")
+        ctx.ui.speak(f"No se pudo comprobar el catálogo de {group}. Inténtalo de nuevo en Actualizaciones.")
         return
     if not packs:
-        ctx.ui.speak("Los audios activados están al día.")
-    for pack in packs:
-        label = audio_packs.LABELS[pack.key]
+        ctx.ui.speak(f"Sin descargas pendientes para {group}.")
+        return
+    if crowd:
+        total = sum(pack.size for pack in packs) / 1_000_000
+        # Stored OGG files need room for the archive and its staged extraction.
+        required = sum(p.size for p in packs) + max(p.size for p in packs)
+        if shutil.disk_usage(root).free < required:
+            ctx.ui.speak(
+                f"Espacio insuficiente. Se necesitan aproximadamente {required / 1_000_000:.1f} MB libres. "
+                "Elige menos paquetes en Audio o libera espacio antes de volver a intentarlo."
+            )
+            return
         if not ctx.ui.confirm(
+            f"Tribunas variadas. Paquetes pendientes: {len(packs)}. Descarga total de {total:.1f} MB. "
+            "Se guardarán copias de los archivos reemplazados. Puedes elegir menos paquetes en Audio. "
+            "¿Descargar ahora?"
+        ):
+            ctx.ui.speak("Descarga de tribunas omitida.")
+            return
+    for index, pack in enumerate(packs, 1):
+        label = f"Tribunas, descarga {index} de {len(packs)}" if crowd else audio_packs.LABELS[pack.key]
+        if not crowd and not ctx.ui.confirm(
             f"{label}, versión {pack.version}. Descarga de {pack.size / 1_000_000:.1f} MB. "
             "Los archivos que se reemplacen se guardarán en una carpeta de respaldo. ¿Descargar ahora?"
         ):
@@ -236,6 +263,7 @@ def check_audio_packs(ctx: GameContext) -> None:
         try:
             if pack.key == "cabina" and ctx.voices:
                 ctx.voices.close()
+
             def report(percent: int) -> None:
                 ctx.ui.speak(f"Descargando audios. {percent} por ciento.")
 
@@ -247,9 +275,14 @@ def check_audio_packs(ctx: GameContext) -> None:
             message = f"{label}. Instalación completada."
             if backup:
                 message += f" Respaldo en {backup.name}."
-            ctx.ui.speak(message + " Reinicia el juego para cargar todos los cambios.")
+            ctx.ui.speak(message if crowd else message + " Reinicia el juego para cargar todos los cambios.")
         except QuitRequested:
             raise
         except Exception:
             logging.getLogger("audiofutbol").exception("Audio installation failed")
             ctx.ui.speak(f"{label}. No se completó la instalación. Revisa la conexión y el espacio disponible.")
+            if crowd:
+                ctx.ui.speak("Se conservan los paquetes instalados. Revisa los audios para continuar después.")
+                return
+    if crowd:
+        ctx.ui.speak("Tribunas listas para el próximo partido.")

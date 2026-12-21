@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.22.0
+
+- **Tribunas variadas.** En Opciones, Audio, elige entre el ambiente clásico y hasta 12 paquetes con 23 pistas cada uno. El juego reproduce los cánticos desde el disco en orden aleatorio. Gracias a r-althor por compartir la colección original.
+- **Descargas por partes.** En Actualizaciones puedes comprobar el tamaño pendiente y decidir si quieres descargarlo. Si se interrumpe la conexión, los paquetes completos se conservan. Las voces y las tribunas usan catálogos separados.
+
 ## v0.21.0
 
 - **Portable ligero.** Los modelos de cabina y las frases pregrabadas se descargan por separado. Las instalaciones nuevas empiezan con ambas opciones desactivadas. El actualizador conserva las preferencias y reconoce los archivos existentes.

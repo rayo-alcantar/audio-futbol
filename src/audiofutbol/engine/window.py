@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import pygame
@@ -54,6 +55,7 @@ class GameWindow:
         self.width = width
         self.height = height
         self.headless = headless
+        self.on_audio_event: Callable[[int], None] | None = None
         self.hud = HudState()
         self._surface: pygame.Surface | None = None
         self._font_title: pygame.font.Font | None = None
@@ -298,6 +300,8 @@ class GameWindow:
                 self._surface.blit(surf, (tx, ty))
 
     def _handle_system_event(self, event: pygame.event.Event) -> None:
+        if self.on_audio_event and event.type >= pygame.USEREVENT:
+            self.on_audio_event(event.type)
         if event.type == pygame.QUIT:
             raise QuitRequested()
         if event.type in (pygame.VIDEORESIZE, pygame.VIDEOEXPOSE):

@@ -2,9 +2,9 @@
 
 Audiojuego de fútbol accesible para personas ciegas y con baja visión en Windows. Se ejecuta sin consola mediante salida directa por **NVDA** (`nvdaControllerClient` DLL), respaldo automático asíncrono por **Windows SAPI5**, ventana gráfica de alto contraste y audio espacial normalizado.
 
-## Novedades de la versión 0.21.0
+## Novedades de la versión 0.22.0
 
-El portable ahora permite jugar sin descargar las voces de la cabina ni las frases del relator. Puedes elegir cada paquete por separado. La tribuna tiene un canal propio y el festejo de gol se escucha al nivel de los efectos.
+En **Opciones → Audio** puedes elegir hasta 276 [pistas de tribuna](#tribunas-variadas) aportadas por r-althor. Empieza con un paquete de 23 pistas o conserva el ambiente clásico. El portable se descarga por separado de las tribunas, la cabina y las frases del relator.
 
 En la primera división ecuatoriana del modo carrera, los cuatro primeros clasifican a la Libertadores y los puestos 5 a 8 a la Sudamericana para el año siguiente. El mercado anuncia también el puesto ideal antes de fichar.
 
@@ -22,22 +22,32 @@ Consulta [cómo crear equipos y torneos](#crear-equipos-y-torneos) y el [histori
 2. Extrae el contenido en una carpeta con permisos de escritura.
 3. Ejecuta `AudioFutbol.exe`. El juego conserva tus partidas (`saves/`, `.sav`), tu configuración (`config.json`) y tu mapa de sonidos (`sonidos.txt`) entre actualizaciones.
 
+### Tribunas variadas
+
+En **Opciones → Audio → Ambiente de tribuna**, usa las flechas para pasar del ambiente clásico incluido a una selección de 1 a 12 paquetes. Empieza con uno si usas datos móviles. Cada paquete añade 23 pistas. El primero ocupa unos 49 MB y la colección completa, 622 MB. Cambiar la selección no inicia ninguna descarga.
+
+En **Opciones → Actualizaciones → Revisar audios opcionales de cabina, frases y tribunas**, escucha el tamaño pendiente y confirma si deseas continuar. Si se interrumpe la conexión, vuelve a revisar. Se conservarán los paquetes completos y se volverá a descargar el que quedó a medias.
+
+Los cánticos se reproducen en orden aleatorio desde el disco a partir del siguiente partido. No necesitan internet, voces ni música de menú. Ajusta su nivel con **Volumen del ambiente de tribuna**. Si faltan todas las pistas o no se pueden reproducir, escucharás el ambiente clásico. Reducir el número de paquetes conserva los demás en el disco. Para recuperar espacio, cierra el juego y mueve fuera de `tribunas` las carpetas numeradas que ya no quieras usar.
+
+La colección procede del aporte original de r-althor en [La Sala, mensaje 645](https://qcsalon.net/es/forum32/topic150549p22). Puede haber cánticos parecidos o pequeños fragmentos de la pista contigua.
+
 ### Elegir los audios opcionales
 
-Si vienes de la versión 0.20.3, usa **Opciones → Actualizaciones → Buscar actualizaciones ahora**. Acepta la actualización del programa y espera a que se reinicie. El mismo ejecutable incorpora el actualizador nuevo. Se conservan las partidas, las preferencias y los audios ya instalados. Si actualizas manualmente, conserva tu archivo de configuración.
+Si vienes de una versión anterior, usa **Opciones → Actualizaciones → Buscar actualizaciones ahora**. Acepta la actualización del programa y espera a que se reinicie. El mismo ejecutable incorpora el actualizador nuevo. Se conservan las partidas, las preferencias y los audios ya instalados. Si actualizas manualmente, conserva tu archivo de configuración.
 
 1. Si solo quieres el lector de pantalla, deja desactivadas las dos opciones en **Opciones → Partido y reglas**. Así empieza una instalación nueva. El público, los efectos, la música y el festejo de gol siguen disponibles.
 2. Activa **Cabina de relator y analista** para las conversaciones o **Frases pregrabadas del relator** para los comentarios grabados. Puedes usar una, las dos o ninguna.
-3. En **Opciones → Actualizaciones**, elige **Revisar audios opcionales de cabina y frases**. También se revisan al buscar actualizaciones manualmente. La comprobación al iniciar solo busca versiones del programa.
+3. En **Opciones → Actualizaciones**, elige **Revisar audios opcionales de cabina, frases y tribunas**. También se revisan al buscar actualizaciones manualmente. La comprobación al iniciar solo busca versiones del programa.
 4. Escucha el tamaño y confirma cada descarga que quieras. Si la omites, puedes volver después. Sin los modelos, la cabina activada usa el lector. Sin las grabaciones, las frases no suenan. Reinicia el juego tras instalar los paquetes.
 
-Desactivar un paquete impide que se ofrezcan sus actualizaciones y conserva sus archivos. Si quieres recuperar espacio, cierra el juego y mueve fuera de la carpeta del juego únicamente `voces` (cabina) o `audios_generados` (frases). Conserva una copia si personalizaste los audios. No muevas `sonidos`.
+Desactivar un paquete impide que se ofrezcan sus actualizaciones y conserva sus archivos. Si quieres recuperar espacio, cierra el juego y mueve fuera de la carpeta del juego `voces` (cabina), `audios_generados` (frases) o `tribunas` (ambientes variados). Conserva una copia si personalizaste los audios. No muevas `sonidos`.
 
 Para instalar sin conexión en el equipo de juego, descarga [los paquetes de audio](https://github.com/rayo-alcantar/audio-futbol/releases/tag/audios) desde otra conexión y extrae el ZIP elegido junto al ejecutable. Conserva la carpeta que trae el ZIP y respalda antes cualquier personalización. Activa la opción correspondiente.
 
 ### Opción 2: ejecución desde código fuente (entorno Conda `futbol`)
 
-Puedes [descargar el código fuente de la versión 0.21.0](https://github.com/rayo-alcantar/audio-futbol/archive/refs/tags/v0.21.0.zip). Los modelos de voz se distribuyen por separado. Descomprime el código y abre una terminal en la carpeta del proyecto.
+Puedes [descargar el código fuente de la versión 0.22.0](https://github.com/rayo-alcantar/audio-futbol/archive/refs/tags/v0.22.0.zip). Los modelos de voz se distribuyen por separado. Descomprime el código y abre una terminal en la carpeta del proyecto.
 
 ```powershell
 # Crear el entorno por primera vez

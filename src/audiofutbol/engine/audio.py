@@ -15,6 +15,7 @@ from typing import Any
 from audiofutbol.domain.text import normalize_text, tokenize
 from audiofutbol.engine.config import GameConfig
 from audiofutbol.engine.paths import AppPaths
+from audiofutbol.engine.crowd_stream import CrowdStream, recordings
 
 AUDIO_EXTENSIONS: tuple[str, ...] = (
     ".wav",
@@ -191,6 +192,9 @@ class AudioEngine:
         self._cache: dict[Path, Any] = {}
         self._synth_cache: dict[tuple[Any, ...], Any] = {}
         self._crowd_channel: Any = None
+        self._crowd_stream: CrowdStream | None = None
+        self._crowd_event: int | None = None
+        self._attendance = 1.0
         self._voice_channel: Any = None
         self._voice_sound: Any = None
         self._phrase_channel: Any = None
@@ -603,6 +607,33 @@ class AudioEngine:
             return
         if not self.ok or self._pygame is None:
             return
+        if self.config.tribunas:
+            tracks = recordings(self.paths.base_dir, self.config.tribunas)
+            if tracks:
+                if self._crowd_event is None:
+                    self._crowd_event = self._pygame.event.custom_type()
+                self._attendance = attendance_factor
+                gain = perceptual_gain(self.config.vol_ambiente, master=self.config.vol_maestro,
+                                       headroom=MASTER_CROWD_HEADROOM)
+                self._crowd_stream = CrowdStream(
+                    self._pygame.mixer.music, self._crowd_event, tracks,
+                    max(0.0, min(1.0, gain * attendance_factor)),
+                )
+                self._advance_crowd()
+                return
+        self._start_standard_crowd(attendance_factor)
+
+    def _advance_crowd(self) -> None:
+        if self._crowd_stream and not self._crowd_stream.play_next():
+            self._crowd_stream = None
+            self._start_standard_crowd(self._attendance)
+
+    def handle_audio_event(self, event_type: int) -> None:
+        stream = self._crowd_stream
+        if stream and event_type == stream.event and stream.current and not stream.music.get_busy():
+            self._advance_crowd()
+
+    def _start_standard_crowd(self, attendance_factor: float) -> None:
         paths = self.candidates("tribuna")
         if not paths:
             return
@@ -627,6 +658,9 @@ class AudioEngine:
             self._crowd_channel = None
 
     def stop_crowd_ambience(self) -> None:
+        if self._crowd_stream:
+            self._crowd_stream.suspend()
+            self._crowd_stream = None
         if self._crowd_channel is not None:
             try:
                 self._crowd_channel.stop()
@@ -643,6 +677,9 @@ class AudioEngine:
 
         logger = logging.getLogger("audiofutbol")
         vol = max(0.0, min(1.0, float(volume)))
+
+        if self._crowd_stream:
+            self._crowd_stream.suspend()
 
         def _try_load_and_play(use_bytes: bool) -> bool:
             music = self._pygame.mixer.music
@@ -721,6 +758,11 @@ class AudioEngine:
         if not self.ok or self._pygame is None:
             return
         try:
+            if self._crowd_stream:
+                if not self._crowd_stream.current:
+                    self._pygame.mixer.music.stop()
+                    self._advance_crowd()
+                return
             self._pygame.mixer.music.fadeout(fade_ms)
         except Exception:
             pass

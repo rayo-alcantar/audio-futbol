@@ -57,6 +57,7 @@ class GameConfig:
     marcaje_anunciado: bool = True
     cabina: bool = False
     frases: bool = False
+    tribunas: int = 0
     braille: bool = True
     buscar_actualizaciones_al_iniciar: bool = True
     version_omitida: str = ""
@@ -87,6 +88,8 @@ class GameConfig:
         self.posicion_detallada = self.posicion_detallada if isinstance(self.posicion_detallada, bool) else True
         self.marcaje_anunciado = self.marcaje_anunciado if isinstance(self.marcaje_anunciado, bool) else True
         self.cabina = self.cabina if isinstance(self.cabina, bool) else False
+        if type(self.tribunas) is not int or not 0 <= self.tribunas <= 12:
+            self.tribunas = 0
         self.frases = self.frases if isinstance(self.frases, bool) else False
         self.braille = bool(self.braille)
         self.buscar_actualizaciones_al_iniciar = bool(
@@ -114,6 +117,7 @@ class GameConfig:
             "marcaje_anunciado": self.marcaje_anunciado,
             "cabina": self.cabina,
             "frases": self.frases,
+            "tribunas": self.tribunas,
             "braille": self.braille,
             "buscar_actualizaciones_al_iniciar": self.buscar_actualizaciones_al_iniciar,
             "version_omitida": self.version_omitida,

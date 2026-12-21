@@ -61,6 +61,7 @@ class AudioFutbolApp:
         )
         self.window = GameWindow(self.speech, headless=headless)
         self.audio = AudioEngine(self.paths, self.config, init_mixer=False)
+        self.window.on_audio_event = self.audio.handle_audio_event
         self.ui = AudioUI(self.speech, self.audio, self.window)
         self.saves = SaveManager(self.paths)
         self.stadiums = StadiumDirectory(self.paths)
