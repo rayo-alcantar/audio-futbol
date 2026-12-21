@@ -126,7 +126,13 @@ class WorldCareer(ManagerCareer):
         if tournament.KEY == "copa_do_brasil":
             return 9 + 28 * index
         if tournament.KEY in ("libertadores", "sudamericana"):
-            return 13 + 21 * index
+            target = 13 + 21 * index
+            if self.division == "world:ecuador:1":
+                # Put cup ties between league rounds, including after a reload.
+                days = [self.round_day(self.league, i) for i in range(self.league.rounds_count)]
+                gaps = [(a + b) // 2 for a, b in zip(days, days[1:])]
+                return min(gaps, key=lambda day: abs(day - target))
+            return target
         midpoint = max(1, (tournament.rounds_count - 1) // 2)
         if index <= midpoint:
             return 5 + 136 * index // midpoint
@@ -332,6 +338,9 @@ class WorldCareer(ManagerCareer):
         }
         division = next(key for key, spec in next_leagues.items() if key in legal and name in spec.club_names)
         qualifiers = brazilian_qualifiers(tables[A], self.draws.get("copa_do_brasil")) if A in tables else None
+        if division == "world:ecuador:1":
+            order = [club for club, _ in tables[division]]
+            qualifiers = {"libertadores": order[:4], "sudamericana": order[4:8]}
         draws = start_draws(next_leagues, self.clubs, division, name, self.year + 1, qualifiers)
         league = draws[division]
         if self.employed:
@@ -352,6 +361,9 @@ class WorldCareer(ManagerCareer):
         self.closed_seasons.append(record)
         self.world_tables, self.leagues = tables, next_leagues
         self.division, self.draws = division, draws
+        for key in ("libertadores", "sudamericana"):
+            if key in draws:
+                self.notify(f"{name} jugará la {draws[key].TITLE} en la temporada {self.year}.")
         self.negotiations.tick(self)
         self.processed_windows.clear()
         if offer is not None:

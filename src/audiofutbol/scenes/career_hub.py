@@ -199,6 +199,8 @@ def _competition_menu(ctx: GameContext, career: ManagerCareer, changed: Callable
         if choice is not None and choice < len(keys):
             tournament = career.draws[keys[choice]]
             lines = tournament.table_lines()
+            if keys[choice] == "world:ecuador:1":
+                lines.insert(0, "Próxima temporada: del primero al cuarto, Libertadores. Del quinto al octavo, Sudamericana.")
             if keys[choice] in CONTINENTAL_TYPES and tournament.qualified:
                 lines.append("Clasificados de la fase de grupos.")
                 lines.extend(team.name for team in tournament.qualified)

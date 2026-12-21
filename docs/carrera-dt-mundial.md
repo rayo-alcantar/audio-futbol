@@ -30,3 +30,11 @@ El formato general usa temporada regular a una o dos vueltas, con ascensos y des
 La carrera mundial usa `saves/partida_carrera_dt_mundial.json`. Los guardados mundiales previos conservan su temporada en curso y reciben las nuevas reglas de Brasil al entrar en una nueva temporada allí. Si existe un guardado de la antigua modalidad de Brasil, se puede abrir desde Partidas guardadas sin reemplazar la carrera mundial.
 
 Las contraofertas y la lectura clara del estado se inspiran en [la guía de carrera de EA Sports FC](https://www.ea.com/games/ea-sports-fc/fc-27/news/pitch-notes-fc27-career-mode-deep-dive). Los filtros de reclutamiento toman como referencia [Football Manager](https://www.footballmanager.com/fm26/features/powered-transferroom-fm26s-recruitment-revamp), y los cambios por minuto y marcador, [el manual de Hattrick](https://wiki.hattrick.org/wiki/Manual#Preconditioned_substitutions).
+
+## Clasificación en Ecuador y puestos de los fichajes
+
+En la primera división de Ecuador, abre **Temporada → Clasificaciones**. La carrera usa una regla simplificada sobre la tabla final. Los cuatro primeros entran a la Libertadores y los puestos del quinto al octavo, a la Sudamericana. El cupo pertenece al club. Si aceptas una oferta, cuenta la posición del equipo al que llegas.
+
+Al pasar de año se genera la copa junto con la liga. Consulta los cruces en **Próximos partidos** y elige la copa en **Clasificaciones** para escuchar los grupos y los clasificados una vez terminada la fase. Puedes continuar un guardado anterior antes de cerrar el año. Si ya comenzaste la siguiente temporada, se respetará su calendario y la clasificación se aplicará al próximo cambio de año. La LigaPro independiente mantiene sus fases propias.
+
+En el mercado, escucha el puesto ideal además de la posición general antes de ofertar. Por ejemplo, dos mediocampistas pueden rendir mejor como mediocentro defensivo y mediapunta respectivamente. Se usa el mismo criterio que en la alineación. Si la plantilla no especifica un puesto y el jugador no está en el catálogo de puestos conocidos, el juego le asigna uno de forma estable.

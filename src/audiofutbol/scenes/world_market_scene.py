@@ -10,6 +10,7 @@ from audiofutbol.domain.competitions.career_core import FIRST_YEAR, SEASON_DAYS,
 from audiofutbol.domain.competitions.career_recruitment import RecruitmentFilter, player_age, search_players
 from audiofutbol.domain.competitions.career_transfer_desk import OPEN, TransferTalk
 from audiofutbol.domain.competitions.world_career import WorldCareer
+from audiofutbol.domain.formations import preferred_role_text
 from audiofutbol.domain.models import POSITION_NAMES_ES
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.career_management import MenuAction, money, open_menu
@@ -78,7 +79,7 @@ def _results(ctx: GameContext, career: WorldCareer, filters: RecruitmentFilter, 
     for seller, p, value in shown:
         age, estimated = player_age(p, career.year)
         age_label = f"{age} años" + (" de juego" if estimated else "")
-        labels.append(f"{p.name}, {seller.name}, {POSITION_NAMES_ES[p.position]}, "
+        labels.append(f"{p.name}, {seller.name}, {POSITION_NAMES_ES[p.position]}, puesto ideal: {preferred_role_text(p)}, "
                       f"media {p.overall}, {age_label}. Valor orientativo {_money(career, value)}.")
     selected = _pick(ctx, label, labels)
     if selected is None:

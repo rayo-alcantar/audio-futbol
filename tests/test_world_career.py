@@ -374,3 +374,42 @@ def test_situational_changes_work_in_quick_and_interactive_engine(career):
     assert engine.subs.process_pending_substitution("saque de banda")
     assert not engine.subs.process_pending_substitution("otra detención")
     assert any(p.name == sub.name for p in engine.state.xi[0])
+
+
+@pytest.mark.parametrize("place,expected", [(1, "libertadores"), (4, "libertadores"), (5, "sudamericana"), (9, None)])
+def test_ecuador_next_season_cups(real_catalogue, place, expected):
+    cat = real_catalogue
+    key = "world:ecuador:1"
+    c = WorldCareer.start(cat.leagues, cat.links, cat.stock, cat.rosters, key, "Barcelona SC", "DT")
+    while not c.finished:
+        advance(c)
+    order = [c.managed] + [team.name for team in c.league.teams if team.name != c.managed]
+    order.insert(place - 1, order.pop(0))
+    for index, name in enumerate(order):
+        c.league.table[name]["pts"] = 90 - index
+    c.new_season()
+    assert set(c.draws) == ({key, expected} if expected else {key})
+    if expected:
+        cup = c.draws[expected]
+        assert len({t.name for t in cup.teams}) == 32
+        assert cup.user_team.name == c.managed
+        restored = WorldCareer.from_dict(c.to_dict())
+        assert restored.draws[expected].table_lines() == cup.table_lines()
+        assert {r.tournament.KEY for r in restored.agenda()} == {key, expected}
+        days = sorted(restored.round_day(draw, i) for draw, count in (
+            (restored.league, restored.league.rounds_count), (restored.draws[expected], 13)
+        ) for i in range(count))
+        assert min(b - a for a, b in zip(days, days[1:])) >= 3
+
+
+def test_transfer_results_speak_preferred_role_before_bid(career, monkeypatch):
+    from audiofutbol.scenes import world_market_scene as market
+
+    seller = next(team for team in career.clubs.values() if team.name != career.managed)
+    player = next(p for p in seller.players if p.position == "MED")
+    player.puesto = "MCD"
+    monkeypatch.setattr(market, "search_players", lambda *_: [(seller, player, 100)])
+    pick = Mock(return_value=None)
+    monkeypatch.setattr(market, "_pick", pick)
+    market._results(Mock(), career, RecruitmentFilter(), Mock())
+    assert "puesto ideal: mediocentro defensivo" in pick.call_args.args[2][0]

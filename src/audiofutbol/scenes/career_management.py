@@ -12,6 +12,7 @@ from audiofutbol.domain.competitions.career_squad import can_release, can_sign, 
 from audiofutbol.domain.competitions.world_career import WorldCareer
 from audiofutbol.domain.match.state import MatchState
 from audiofutbol.domain.match.tactics import TacticsManager
+from audiofutbol.domain.formations import preferred_role_text
 from audiofutbol.domain.models import POSITION_NAMES_ES, Player
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.match_scene import PygameMatchIO
@@ -43,7 +44,7 @@ def money(amount: int, currency: str = "reales") -> str:
 
 
 def _player_label(player: Player) -> str:
-    return f"{player.name}, {POSITION_NAMES_ES[player.position]}, media {player.overall}"
+    return f"{player.name}, {POSITION_NAMES_ES[player.position]}, puesto ideal: {preferred_role_text(player)}, media {player.overall}"
 
 
 def _buy(ctx: GameContext, career: ManagerCareer, changed: Callable[[], None]) -> None:

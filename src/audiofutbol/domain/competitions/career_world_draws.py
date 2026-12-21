@@ -34,16 +34,20 @@ def start_draws(
     else:
         league = WorldLeague.start(spec, clubs, name, year)
     draws = {division: league}
-    if division not in BRAZIL or not all(key in leagues for key in BRAZIL):
+    if division in BRAZIL and all(key in leagues for key in BRAZIL):
+        teams = [season_copy(clubs[n]) for key in BRAZIL for n in leagues[key].club_names]
+        cup = CopaDoBrasil(teams, next(t for t in teams if t.name == name))
+        draws[cup.KEY] = cup
+    elif division != "world:ecuador:1":
         return draws
-    teams = [season_copy(clubs[n]) for key in BRAZIL for n in leagues[key].club_names]
-    cup = CopaDoBrasil(teams, next(t for t in teams if t.name == name))
-    draws[cup.KEY] = cup
     for key, qualifiers in (continental or {}).items():
         if name not in qualifiers:
             continue
-        external = list(dict.fromkeys(n for s in leagues.values() if club_key(s.country) in _SOUTH
-                                      for n in s.club_names if club_key(clubs[n].country) in _SOUTH))
+        countries = _SOUTH - {club_key(spec.country)}
+        external = list(dict.fromkeys(
+            n for s in leagues.values() if club_key(s.country) in countries
+            for n in s.club_names if club_key(clubs[n].country) in countries
+        ))
         rng = Random(f"continental:{year}:{key}")
         rng.shuffle(external)
         external.sort(key=lambda n: -(clubs[n].level + rng.uniform(-6, 6)))
