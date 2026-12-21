@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.21.0
+
+- **Portable ligero.** Los modelos de cabina y las frases pregrabadas se descargan por separado. Las instalaciones nuevas empiezan con ambas opciones desactivadas. El actualizador conserva las preferencias y reconoce los archivos existentes.
+- **Actualizaciones de audios.** En Opciones, Actualizaciones, revisa los paquetes activos incluso si el programa ya está al día. Cada descarga requiere confirmación y se verifica antes de instalarse. Los archivos reemplazados se respaldan.
+- **Sonido del partido.** La tribuna usa un canal reservado para que saltar una frase o silenciar la cabina no corte el ambiente. El festejo de gol usa el nivel completo de los efectos.
+- **Carrera en Ecuador.** Al cerrar la primera división, los cuatro primeros pasan a la Libertadores y los cuatro siguientes a la Sudamericana. Se conservan los calendarios ya iniciados.
+- **Fichajes.** Los resultados del mercado anuncian el puesto ideal que usa el juego para evaluar el rendimiento.
+
 ## v0.20.3
 
 - **Voces de la cabina.** Se corrigió el empaquetado de los datos de pronunciación para que el relator y el analista puedan generar sus frases en la versión portable.

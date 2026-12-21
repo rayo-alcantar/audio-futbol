@@ -88,7 +88,7 @@ try {
     Write-Host "Build succeeded!"
     Write-Host "  Portable folder: $(Join-Path $RepoRoot 'AudioFutbol_Portable')"
     Write-Host "  Portable archive: $(Join-Path $RepoRoot 'AudioFutbol_Portable.zip')"
-    if ($voicesOk) { Write-Host "  Voces de Piper: incluidas" } else { Write-Host "  Voces de Piper: NO incluidas" }
+    if ($voicesOk) { Write-Host "  Motor Piper incluido. Modelos y frases por separado." } else { Write-Host "  Motor Piper no disponible." }
 }
 finally {
     Pop-Location

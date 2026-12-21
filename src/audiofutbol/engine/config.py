@@ -55,8 +55,8 @@ class GameConfig:
     ceremonias: bool = True
     posicion_detallada: bool = True
     marcaje_anunciado: bool = True
-    cabina: bool = True
-    frases: bool = True
+    cabina: bool = False
+    frases: bool = False
     braille: bool = True
     buscar_actualizaciones_al_iniciar: bool = True
     version_omitida: str = ""
@@ -86,8 +86,8 @@ class GameConfig:
         self.ceremonias = self.ceremonias if isinstance(self.ceremonias, bool) else True
         self.posicion_detallada = self.posicion_detallada if isinstance(self.posicion_detallada, bool) else True
         self.marcaje_anunciado = self.marcaje_anunciado if isinstance(self.marcaje_anunciado, bool) else True
-        self.cabina = self.cabina if isinstance(self.cabina, bool) else True
-        self.frases = self.frases if isinstance(self.frases, bool) else True
+        self.cabina = self.cabina if isinstance(self.cabina, bool) else False
+        self.frases = self.frases if isinstance(self.frases, bool) else False
         self.braille = bool(self.braille)
         self.buscar_actualizaciones_al_iniciar = bool(
             self.buscar_actualizaciones_al_iniciar

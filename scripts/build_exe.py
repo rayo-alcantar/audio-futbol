@@ -150,8 +150,6 @@ def main() -> None:
         "competiciones",
         "lib",
         "docs",
-        "voces",
-        "audios_generados",
     ):
         src = root / folder_name
         if src.is_dir():

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import logging
 import threading
 from typing import Any
 
+from audiofutbol.engine import audio_packs
 from audiofutbol.engine.updater import ReleaseInfo, UpdateCheckResult, UpdateService
 from audiofutbol.engine.window import QuitRequested
 from audiofutbol.scenes.base import GameContext
@@ -25,7 +27,7 @@ def _run_in_background_preserving_window(
         except Exception as exc:
             result_box["error"] = exc
 
-    worker = threading.Thread(target=_target, name="AudioFutbolUpdaterWorker", daemon=True)
+    worker = threading.Thread(target=_target, name="AudioFutbolUpdaterWorker", daemon=False)
     ctx.window.set_view(status_title, items=[status_title], selected_index=0)
     worker.start()
     while worker.is_alive():
@@ -177,14 +179,16 @@ def run_manual_update_check(ctx: GameContext) -> None:
         "Buscando actualizaciones en GitHub...",
     )
 
+    if ctx.config.cabina or ctx.config.frases:
+        check_audio_packs(ctx)
+
     if res.status == "error":
         ctx.ui.speak(res.error_message)
         return
 
     if res.status == "up_to_date":
         ctx.ui.speak(
-            f"Ya tienes la versión más reciente de {APP_NAME} ({res.current_version}). "
-            "No hay actualizaciones pendientes."
+            f"Ya tienes la versión más reciente de {APP_NAME} ({res.current_version})."
         )
         if res.release is not None and res.release.body:
             if ctx.ui.confirm(
@@ -198,3 +202,54 @@ def run_manual_update_check(ctx: GameContext) -> None:
 
     if res.release is not None:
         present_update_dialog(ctx, res.release, from_startup=False)
+
+
+def check_audio_packs(ctx: GameContext) -> None:
+    """Offer independent downloads only for options the player has enabled."""
+    enabled = [key for key in audio_packs.FOLDERS if getattr(ctx.config, key)]
+    if not enabled:
+        ctx.ui.speak("No hay audios opcionales activados. Puedes elegirlos en Opciones, Partido y reglas.")
+        return
+    root = ctx.paths.base_dir
+    title = "Comprobando los audios activados."
+    ctx.ui.speak(title)
+    try:
+        packs = _run_in_background_preserving_window(ctx, lambda: audio_packs.pending(root, enabled), title)
+    except QuitRequested:
+        raise
+    except Exception:
+        logging.getLogger("audiofutbol").exception("Audio manifest check failed")
+        ctx.ui.speak("No se pudo comprobar el catálogo de audios. Puedes volver a intentarlo en Actualizaciones.")
+        return
+    if not packs:
+        ctx.ui.speak("Los audios activados están al día.")
+    for pack in packs:
+        label = audio_packs.LABELS[pack.key]
+        if not ctx.ui.confirm(
+            f"{label}, versión {pack.version}. Descarga de {pack.size / 1_000_000:.1f} MB. "
+            "Los archivos que se reemplacen se guardarán en una carpeta de respaldo. ¿Descargar ahora?"
+        ):
+            ctx.ui.speak(f"{label}. Descarga omitida.")
+            continue
+        title = f"Descargando y verificando el paquete. {label}."
+        ctx.ui.speak(title)
+        try:
+            if pack.key == "cabina" and ctx.voices:
+                ctx.voices.close()
+            def report(percent: int) -> None:
+                ctx.ui.speak(f"Descargando audios. {percent} por ciento.")
+
+            backup = _run_in_background_preserving_window(
+                ctx, lambda: audio_packs.install(root, pack, report), title
+            )
+            if pack.key == "frases" and ctx.phrases:
+                ctx.phrases.reload()
+            message = f"{label}. Instalación completada."
+            if backup:
+                message += f" Respaldo en {backup.name}."
+            ctx.ui.speak(message + " Reinicia el juego para cargar todos los cambios.")
+        except QuitRequested:
+            raise
+        except Exception:
+            logging.getLogger("audiofutbol").exception("Audio installation failed")
+            ctx.ui.speak(f"{label}. No se completó la instalación. Revisa la conexión y el espacio disponible.")

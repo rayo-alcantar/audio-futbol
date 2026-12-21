@@ -56,7 +56,7 @@ def _library(tmp_path: Path, categories: dict[str, int], config: GameConfig | No
             (folder / f"{name}_{number + 1:02d}.wav").write_bytes(b"x")
     audio, clock = FakeAudio(), FakeClock()
     library = PhraseLibrary(
-        AppPaths.detect(tmp_path), audio, config or GameConfig(),  # type: ignore[arg-type]
+        AppPaths.detect(tmp_path), audio, config or GameConfig(frases=True),  # type: ignore[arg-type]
         rng=random.Random(3), clock=clock,
     )
     return library, audio, clock
@@ -182,12 +182,12 @@ def test_ordinary_phrases_wait_their_turn(tmp_path: Path) -> None:
 
 def test_config_flag_is_safe_and_saved(tmp_path: Path) -> None:
     config = GameConfig()
-    assert config.frases is True
+    assert config.frases is False
     config.frases = "si"  # type: ignore[assignment]
     config.clamp()
-    assert config.frases is True
-    config.frases = False
-    assert config.to_dict()["frases"] is False
+    assert config.frases is False
+    config.frases = True
+    assert config.to_dict()["frases"] is True
     path = tmp_path / "config.json"
     assert config.save(path)
-    assert GameConfig.load(path).frases is False
+    assert GameConfig.load(path).frases is True

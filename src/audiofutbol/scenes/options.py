@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from audiofutbol.scenes.base import GameContext
-from audiofutbol.scenes.updater_scene import run_manual_update_check
+from audiofutbol.scenes.updater_scene import check_audio_packs, run_manual_update_check
 from audiofutbol.ui.rules_text import REGLAS
 
 
@@ -329,12 +329,16 @@ def _run_match_options(ctx: GameContext) -> None:
         cfg.cabina = not cfg.cabina
         if cfg.cabina and ctx.voices is not None:
             ctx.voices.reset()
+        if cfg.cabina and (ctx.voices is None or not ctx.voices.files_present()):
+            return "Cabina activada con el lector. Para instalar las voces, ve a Actualizaciones, Revisar audios opcionales."
         return _booth_text(cfg.cabina)
 
     def toggle_phrases(_delta: int) -> str:
         cfg.frases = not cfg.frases
         if not cfg.frases:
             ctx.audio.stop_phrase()
+        elif ctx.phrases is None or not ctx.phrases.available():
+            return "Frases activadas. Para descargarlas, ve a Actualizaciones, Revisar audios opcionales."
         return _phrases_text(cfg.frases)
 
     entries = [
@@ -404,6 +408,10 @@ def _run_update_options(ctx: GameContext) -> None:
         _OptionItem(
             label=lambda: _auto_update_text(cfg.buscar_actualizaciones_al_iniciar),
             on_adjust=toggle_auto_update,
+        ),
+        _OptionItem(
+            label=lambda: "Revisar audios opcionales de cabina y frases",
+            on_select=lambda: check_audio_packs(ctx),
         ),
     ]
     _run_section_menu(ctx, "Actualizaciones", entries, save_on_exit=True)
