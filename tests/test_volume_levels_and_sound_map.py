@@ -86,7 +86,12 @@ def test_every_slider_at_full_plays_matched_effects_at_unity_gain() -> None:
     audio.play_sfx("balon")
     assert channel.set_volume.call_args[0] == (1.0, 1.0)
 
+    audio.play_sfx("gol")
+    assert channel.set_volume.call_args[0] == (1.0, 1.0)
+    channel = audio._pygame.mixer.Channel.return_value
     audio.start_crowd_ambience()
+    audio._pygame.mixer.Channel.assert_called_once_with(0)
+    channel.play.assert_called_once_with(sound, loops=-1)
     left, right = channel.set_volume.call_args[0]
     assert math.isclose(left, MASTER_CROWD_HEADROOM) and left >= 0.5 and left == right
 

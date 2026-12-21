@@ -215,6 +215,7 @@ class AudioEngine:
                 self._pygame = pygame
             pygame = self._pygame
             if not force_reinit and pygame.mixer.get_init():
+                pygame.mixer.set_reserved(1)
                 self.ok = True
                 return True
             if force_reinit:
@@ -258,6 +259,8 @@ class AudioEngine:
                 try:
                     pygame.mixer.init(**init_kwargs)
                     pygame.mixer.set_num_channels(32)
+                    # Stale speech handles must never stop a reused crowd loop.
+                    pygame.mixer.set_reserved(1)
                     self.ok = True
                     self._active_device = str(init_kwargs.get("devicename", "") or "")
                     logger.info(
@@ -479,12 +482,6 @@ class AudioEngine:
                         master=self.config.vol_maestro,
                         headroom=MASTER_CROWD_HEADROOM,
                     )
-                elif event in GOAL_EVENTS:
-                    base_gain = perceptual_gain(
-                        self.config.vol_efectos,
-                        master=self.config.vol_maestro,
-                        headroom=MASTER_SFX_HEADROOM * 0.85,
-                    )
                 elif event in REACTION_EVENTS:
                     # Applause, boos and near-miss gasps have their own slider so they
                     # can be lowered under the screen reader without muting the match.
@@ -614,7 +611,8 @@ class AudioEngine:
         if sound is None:
             return
         try:
-            channel = sound.play(loops=-1)
+            channel = self._pygame.mixer.Channel(0)
+            channel.play(sound, loops=-1)
             if channel is not None:
                 gain = perceptual_gain(
                     self.config.vol_ambiente,
