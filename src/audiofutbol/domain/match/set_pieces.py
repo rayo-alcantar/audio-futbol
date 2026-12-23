@@ -53,7 +53,7 @@ class SetPieceResolver:
             self.io.play_sfx(event, pan=pan)
 
     def _goal_sfx(self, team_idx: int) -> str:
-        """Goal roar: the euphoric one only for your own goals when you play at home."""
+        """Goal roar for either team: the euphoric one only for your own goals at home."""
         return "gol_local" if team_idx == 0 and self.state.user_is_home else "gol"
 
     def _phrase(self, category: str) -> None:
@@ -364,7 +364,9 @@ class SetPieceResolver:
         bicycle: bool = False,
         shooter: Player | None = None,
         from_corner: bool = False,
+        crosser: Player | None = None,
     ) -> str:
+        """Resolve a shot. `crosser` sent the ball in, so somebody else has to finish it."""
         def_idx = 1 - att_idx
         gk_factor = 1.0
         if zone == 3 and not (header or free_kick or rebound or bicycle):
@@ -374,9 +376,9 @@ class SetPieceResolver:
                 return "fallo"
 
         taker = shooter or (
-            self.state.pick_bicycle_taker(att_idx)
+            self.state.pick_bicycle_taker(att_idx, exclude=crosser)
             if bicycle
-            else self.state.pick_scorer(att_idx, header=header)
+            else self.state.pick_scorer(att_idx, header=header, exclude=crosser)
         )
         self.state.shots[att_idx] += 1
         base = {0: 0.004, 1: 0.012, 2: 0.070, 3: 0.26}[zone]
@@ -622,8 +624,9 @@ class SetPieceResolver:
             f"{self.state.team_name(0)} {self.state.goals[0]}, "
             f"{self.state.team_name(1)} {self.state.goals[1]}."
         )
+        # The stadium shouts every goal; the euphoric roar stays exclusive to yours at home.
+        self._sfx(self._goal_sfx(team_idx))
         if team_idx == 0:
-            self._sfx(self._goal_sfx(team_idx))
             self._phrase(goal_phrase(goal_type, wonder_goal))
             self._crowd_react("ovacion", 1.1)
         else:
@@ -691,9 +694,9 @@ class SetPieceResolver:
         if self.state.roll(p):
             self.state.lane = 0
             if self.state.roll(0.05):
-                self.shot(att_idx, 3, mult=0.50 * mult, bicycle=True)
+                self.shot(att_idx, 3, mult=0.50 * mult, bicycle=True, crosser=player)
             else:
-                self.shot(att_idx, 3, mult=0.54 * mult * factor, header=True)
+                self.shot(att_idx, 3, mult=0.54 * mult * factor, header=True, crosser=player)
         elif self.state.roll(0.28):
             self.corner(att_idx)
         else:
@@ -768,10 +771,10 @@ class SetPieceResolver:
         if outcome != "sigue" or self.state.abandoned:
             return
         if self.state.roll(0.06):
-            self.shot(att_idx, 3, mult=0.50, bicycle=True, from_corner=True)
+            self.shot(att_idx, 3, mult=0.50, bicycle=True, from_corner=True, crosser=taker)
         else:
             mult = (0.66 if choice == 1 else 0.60) * factor
-            self.shot(att_idx, 3, mult=mult, header=True, from_corner=True)
+            self.shot(att_idx, 3, mult=mult, header=True, from_corner=True, crosser=taker)
 
     def throw_in(self) -> None:
         team_idx = self.state.rng.choice((0, 1))

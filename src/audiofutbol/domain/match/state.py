@@ -1225,13 +1225,15 @@ class MatchState:
             self.block_solidity = 0
             self.rival_attack_turns = 0
 
-    def pick_scorer(self, team_idx: int, header: bool = False) -> Player:
+    def pick_scorer(
+        self, team_idx: int, header: bool = False, exclude: Player | None = None
+    ) -> Player:
         weights = (
             {"DEL": 3.0, "MED": 1.2, "DEF": 2.0, "POR": 0.0}
             if header
             else {"DEL": 5.0, "MED": 2.2, "DEF": 0.7, "POR": 0.0}
         )
-        return self.pick_player(team_idx, weights)
+        return self.pick_player(team_idx, weights, exclude=exclude)
 
     def pick_receiver(
         self, team_idx: int, pass_type: str, exclude: Player | None = None
@@ -1247,8 +1249,10 @@ class MatchState:
             weights = {"DEL": 3.5, "MED": 2.5, "DEF": 0.4, "POR": 0.0}
         return self.pick_player(team_idx, weights, exclude=exclude)
 
-    def pick_bicycle_taker(self, team_idx: int) -> Player:
-        outfield = [p for p in self.xi[team_idx] if self.player_role(p) != "POR"] or list(
+    def pick_bicycle_taker(self, team_idx: int, exclude: Player | None = None) -> Player:
+        outfield = [
+            p for p in self.xi[team_idx] if self.player_role(p) != "POR" and p is not exclude
+        ] or list(
             self.xi[team_idx]
         )
         last = self.last_bicycle_taker.get(team_idx)

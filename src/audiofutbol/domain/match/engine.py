@@ -6,6 +6,11 @@ import random
 import time
 from typing import Callable
 
+from audiofutbol.domain.match.balance import (
+    BLOCK_FORCE_WIDE, BLOCK_PUSH_BACK, BLOCK_SOLIDITY_STEP, BLOCK_STOPS_SHOT, BOX_FOUL_IS_PENALTY,
+    block_reach, block_recovery_zone, carry_chance,
+    long_pass_chance, short_pass_chance, through_ball_chance,
+)
 from audiofutbol.domain.match.booth import MatchBooth
 from audiofutbol.domain.match.ceremonies import is_final_phase, play_beats, prematch_beats
 from audiofutbol.domain.models import pick_captain
@@ -431,10 +436,17 @@ class MatchEngine:
         if can_foul and z >= 1 and self.state.roll(foul_prob):
             self._speak("Te derriban.")
             f_type = "barrida" if (aggr >= 0.50 and self.state.roll(0.32)) else "normal"
-            self.set_pieces.foul(1, z, f_type)
+            z, edge = self._foul_spot(z)
+            self.set_pieces.foul(1, z, f_type, edge=edge)
         else:
             self.state.shift_momentum(-0.7)
             self.state.set_possession(1, min(2, 3 - z), lane=self.state.lane, carrier=interceptor)
+
+    def _foul_spot(self, zone: int) -> tuple[int, bool]:
+        """Where a foul suffered in `zone` is taken from: only a few in the box are penalties."""
+        if zone >= 3 and not self.state.roll(BOX_FOUL_IS_PENALTY):
+            return 2, True
+        return zone, False
 
     def _short_pass(self, z: int, carrier: Player, mid_diff: float) -> None:
         rec = self.state.pick_receiver(0, "corto", exclude=carrier)
@@ -443,7 +455,7 @@ class MatchEngine:
         bonus = self.state.space_bonus * 0.5
         self.state.space_bonus = max(0.0, self.state.space_bonus - 0.05)
 
-        if self.state.roll(0.78 + mid_diff * 0.75 + duel * 0.5 + bonus):
+        if self.state.roll(short_pass_chance(z) + mid_diff * 0.75 + duel * 0.5 + bonus):
             self.state.zone = min(3, z + 1)
             # Subtle lateral ball movement
             if self.state.roll(0.45):
@@ -542,7 +554,7 @@ class MatchEngine:
         duel = self.state.duel_advantage(carrier, marker)
         bonus = self.state.space_bonus * 0.7
         self.state.space_bonus = 0.0
-        if self.state.roll(0.38 + mid_diff * 0.75 + duel * 0.55 + bonus):
+        if self.state.roll(through_ball_chance(z) + mid_diff * 0.75 + duel * 0.55 + bonus):
             self.state.zone = min(3, z + 2)
             self.state.lane = 0
             self.state.ball_carrier = rec
@@ -632,7 +644,7 @@ class MatchEngine:
         marker = self.state.pick_player(1, {"DEF": 3.5, "MED": 3.5, "DEL": 0.4, "POR": 0.0})
         self._sfx("balon", self.state.stereo_pan())
         duel = self.state.duel_advantage(carrier, marker)
-        if self.state.roll(0.68 + att_diff * 0.55 + duel * 0.45 + self.state.space_bonus * 0.5):
+        if self.state.roll(carry_chance(z) + att_diff * 0.55 + duel * 0.45 + self.state.space_bonus * 0.5):
             self.state.zone = min(3, z + 1)
             self.state.ball_carrier = carrier
             self.state.shift_momentum(0.4)
@@ -650,7 +662,8 @@ class MatchEngine:
             self._speak(
                 f"¡{carrier.name} es derribado por {marker.name} mientras conduce el balón!"
             )
-            self.set_pieces.foul(1, z)
+            z, edge = self._foul_spot(z)
+            self.set_pieces.foul(1, z, edge=edge)
         else:
             self._speak(
                 self.narrator.say("carry_lost", def_=marker.name, jug=carrier.name)
@@ -826,6 +839,13 @@ class MatchEngine:
             )
             return
 
+        if action == "filtrado" and self.state.factor > 1 and not self.state.roll(1.18 / self.state.factor):
+            self._sfx("balon", self.state.stereo_pan())
+            self._speak(
+                f"{carrier.name} busca el pase filtrado, pero no encuentra el hueco y conserva el balón."
+            )
+            return
+
         # Mood (rushed or confident) and a poor pitch nudge every pass and dribble of your side.
         flow_edge = play_edge(self.state, 0) - self.state.pitch.ball_edge
         mid_diff = (self.state.rating(0, "mid") - self.state.rating(1, "mid")) / 100.0 + flow_edge
@@ -844,7 +864,7 @@ class MatchEngine:
                 self.state.set_possession(1, 1)
                 self.subs.process_pending_substitution("el fuera de juego")
             elif self.state.roll(
-                (0.50 + (self.state.rating(0, "mid") - self.state.rating(1, "dfn")) / 100.0 * 0.6)
+                (long_pass_chance(z) + (self.state.rating(0, "mid") - self.state.rating(1, "dfn")) / 100.0 * 0.6)
                 * self.state.weather.long_pass_mod
             ):
                 rec = self.state.pick_receiver(0, "filtrado", exclude=carrier)
@@ -1075,14 +1095,15 @@ class MatchEngine:
         dfn_edge = (self.state.rating(0, "dfn") - self.state.rating(1, "att")) / 100.0
         dfn_edge += play_edge(self.state, 0) * 0.6 + self.state.pitch.ball_edge * 0.8
         duel = self.state.duel_advantage(defender, carrier)
-        solidity_bonus = self.state.block_solidity * 0.055
-        strength = base + 0.07 + dfn_edge * 0.55 + duel * 0.45 + tp["block_bonus"] + solidity_bonus
+        solidity_bonus = self.state.block_solidity * BLOCK_SOLIDITY_STEP
+        strength = base + dfn_edge * 0.55 + duel * 0.45 + tp["block_bonus"] + solidity_bonus
+        reach = block_reach(rz)
 
         roll = self.state.rng.random()
 
         # 1) Clean interception between the lines
-        if roll < max(0.14, min(0.55, strength)):
-            target_z = 3 - rz
+        if roll < max(0.14, min(0.55, strength)) * reach:
+            target_z = block_recovery_zone(rz)
             bonus = 0.08 if self.state.block_solidity >= 2 else 0.0
             msg = self.narrator.say(
                 "block_intercept", def_=defender.name, riv=carrier.name
@@ -1091,7 +1112,7 @@ class MatchEngine:
             return
 
         # 2) Push rival backwards (real spatial rollback!)
-        if rz >= 1 and roll < strength + 0.18:
+        if rz >= 1 and roll < strength * reach + BLOCK_PUSH_BACK:
             self.state.zone = max(0, rz - 1)
             self.state.block_solidity = min(3, self.state.block_solidity + 1)
             self.state.shift_momentum(0.7)
@@ -1111,7 +1132,7 @@ class MatchEngine:
             return
 
         # 3) Trap rival against touchline -> win throw-in / turnover
-        if roll < strength + 0.27:
+        if roll < strength + BLOCK_PUSH_BACK + BLOCK_FORCE_WIDE:
             wing = self.state.lane if self.state.lane != 0 else self.state.rng.choice((-1, 1))
             self.state.lane = wing
             msg = self.narrator.say(
@@ -1134,7 +1155,7 @@ class MatchEngine:
                 self.set_pieces.cross(1, mult=0.88, crosser=carrier)
                 return
             self._speak(self.narrator.say("block_desperate_shot", riv=carrier.name))
-            if self.state.roll(0.50 + dfn_edge * 0.5):
+            if self.state.roll(BLOCK_STOPS_SHOT + dfn_edge * 0.5):
                 self.state.blocks[0] += 1
                 self.state.shots[1] += 1
                 self.state.shots_blocked[1] += 1
@@ -1144,7 +1165,7 @@ class MatchEngine:
                 )
                 self._recover_ball(msg, 1, player=defender, space_bonus=0.08)
             else:
-                self.set_pieces.shot(1, 2, mult=0.78, shooter=carrier)
+                self.set_pieces.shot(1, 2, mult=0.95, shooter=carrier)
             return
 
         # 5) Hold the line and stack solidity (only on first turn in zone, never loops endlessly)
@@ -1350,11 +1371,7 @@ class MatchEngine:
         offender = 1 - carrier_team
         victim = self.state.ensure_ball_carrier(carrier_team)
         # Zones already follow the side in possession, including the visitors.
-        zr = self.state.zone
-        edge = False
-        if zr >= 3 and not self.state.roll(0.12):
-            zr = 2  # inside the box a penalty stays rare; otherwise it is a free kick at the edge
-            edge = True
+        zr, edge = self._foul_spot(self.state.zone)
         self._speak(f"Minuto {self.state.minute_text()}.")
         if self.state.roll(0.05):
             f_type = "mano"
@@ -1376,9 +1393,10 @@ class MatchEngine:
         if aggr >= 0.50 and self.state.roll(0.25 + aggr * 0.20):
             offender = 1 - self.state.possession
             self._speak(f"Minuto {self.state.minute_text()}.")
+            zone, edge = self._foul_spot(self.state.zone)
             self.set_pieces.foul(
-                offender, self.state.zone, "barrida" if self.state.roll(0.45) else "normal",
-                victim=self.state.ensure_ball_carrier(self.state.possession),
+                offender, zone, "barrida" if self.state.roll(0.45) else "normal",
+                victim=self.state.ensure_ball_carrier(self.state.possession), edge=edge,
             )
             return
         winner_idx = 0 if self.state.roll(0.50 + self.state.duel_advantage(p0, p1)) else 1

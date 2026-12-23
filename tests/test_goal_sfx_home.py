@@ -1,4 +1,4 @@
-"""The euphoric goal roar plays only for goals of your team when it plays at home."""
+"""Every goal is shouted; the euphoric roar plays only for goals of your team at home."""
 
 from __future__ import annotations
 
@@ -48,10 +48,10 @@ def test_away_neutral_and_unknown_goals_use_the_regular_event() -> None:
         assert "gol" in io.sfx_events and "gol_local" not in io.sfx_events, context
 
 
-def test_rival_goals_never_get_a_goal_roar_even_at_home() -> None:
+def test_rival_goals_get_the_regular_roar_and_the_boos_but_never_the_euphoric_one() -> None:
     engine, io = _engine(commentary_context=CommentaryContext(home_index=0))
     _goal(engine, 1)
-    assert "gol" not in io.sfx_events and "gol_local" not in io.sfx_events
+    assert "gol" in io.sfx_events and "gol_local" not in io.sfx_events
     assert "abucheo" in io.sfx_events
 
 

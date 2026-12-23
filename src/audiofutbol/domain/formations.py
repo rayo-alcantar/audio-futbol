@@ -48,6 +48,7 @@ SCHEMES: dict[str, list[str]] = {
     "4-3-3": ["LI", "CEI", "CED", "LD", "MI", "MCD", "MDR", "EI", "DC", "ED"],
     "4-4-2": ["LI", "CEI", "CED", "LD", "VI", "MC", "MC", "VD", "DC", "SD"],
     "4-2-3-1": ["LI", "CEI", "CED", "LD", "MCD", "MC", "VI", "MP", "VD", "DC"],
+    "4-3-1-2": ["LI", "CEI", "CED", "LD", "MI", "MCD", "MDR", "MP", "DC", "SD"],
     "4-5-1": ["LI", "CEI", "CED", "LD", "VI", "MC", "MCD", "MC", "VD", "DC"],
     "4-1-4-1": ["LI", "CEI", "CED", "LD", "MCD", "VI", "MC", "MC", "VD", "DC"],
     "3-5-2": ["CEI", "CE", "CED", "CAI", "MC", "MCD", "MC", "CAD", "DC", "SD"],
@@ -74,6 +75,13 @@ SCHEME_ROWS: dict[str, list[tuple[str, list[str]]]] = {
         ("Mediocampo defensivo", ["MCD", "MC"]),
         ("Mediocampo ofensivo", ["VI", "MP", "VD"]),
         ("Delantera", ["DC"]),
+    ],
+    "4-3-1-2": [
+        ("Portería", ["POR"]),
+        ("Zona defensiva", ["LI", "CEI", "CED", "LD"]),
+        ("Mediocampo", ["MI", "MCD", "MDR"]),
+        ("Enganche", ["MP"]),
+        ("Delantera", ["DC", "SD"]),
     ],
     "4-5-1": [
         ("Portería", ["POR"]),
@@ -114,12 +122,13 @@ SCHEME_ROWS: dict[str, list[tuple[str, list[str]]]] = {
     ],
 }
 SCHEME_ORDER: list[str] = [
-    "4-3-3", "4-4-2", "4-2-3-1", "4-5-1", "4-1-4-1", "3-5-2", "3-4-3", "5-3-2", "5-4-1",
+    "4-3-3", "4-4-2", "4-2-3-1", "4-3-1-2", "4-5-1", "4-1-4-1", "3-5-2", "3-4-3", "5-3-2", "5-4-1",
 ]
 SCHEME_DESC: dict[str, str] = {
     "4-3-3": "Ofensivo y equilibrado. Cuatro defensas, un pivote, dos interiores y tres delanteros",
     "4-4-2": "Clásico y equilibrado. Dos líneas de cuatro y dos delanteros",
     "4-2-3-1": "Equilibrado. Dos pivotes, tres mediapuntas y un solo delantero",
+    "4-3-1-2": "Ofensivo por el centro. Un pivote, dos interiores, un enganche y dos delanteros",
     "4-5-1": "Prudente. Cinco mediocampistas y un solo delantero",
     "4-1-4-1": "Defensivo con control del medio. Un pivote, cuatro mediocampistas y un delantero",
     "3-5-2": "Ofensivo por las bandas. Tres centrales, dos carrileros, tres medios y dos delanteros",
@@ -138,6 +147,7 @@ SCHEME_STYLE: dict[str, tuple[float, float, float]] = {
     "4-3-3": (1.0, 0.0, -0.5),
     "4-4-2": (0.0, 0.5, 0.0),
     "4-2-3-1": (0.5, 1.0, 0.5),
+    "4-3-1-2": (1.0, 0.5, -1.0),
     "4-5-1": (-1.0, 1.5, 0.5),
     "4-1-4-1": (-0.5, 1.0, 1.0),
     "3-5-2": (0.5, 1.5, -1.0),

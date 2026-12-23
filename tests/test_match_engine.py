@@ -267,7 +267,7 @@ def test_goal_sfx_distinguishes_user_goal_from_rival_goal() -> None:
     engine.set_pieces.score_goal(1, scorer_b)
     assert "abucheo" in io.sfx_events
     assert "ovacion" not in io.sfx_events
-    assert "gol" not in io.sfx_events
+    assert "gol" in io.sfx_events  # the stadium shouts it too, but only yours is applauded
 
 
 def test_goal_kick_short_pass_stays_in_own_box_zone() -> None:
