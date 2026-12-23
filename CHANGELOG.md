@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.23.0
+
+- **Partidos más disputados.** Encadenar pases cortos y defender siempre en bloque ganaba casi todos los partidos entre equipos parejos. Ahora cuesta más llegar al área, el rival crea más ocasiones y defender en bloque ya no regala el balón cerca de su portería. Perder el balón en el área rara vez termina en penal: la mayoría de esas faltas se cobran en el borde.
+- **Planteles argentinos.** Boca Juniors, Racing Club, Independiente y San Lorenzo tienen los planteles corregidos por no-te-va-gustar. Se usan en la liga, las copas, los amistosos y las carreras nuevas.
+- **Más jugadores reales en la carrera.** 39 clubes usaban jugadores generados aunque su plantel ya estaba en el juego con otro nombre. Entre ellos están Chivas, Tigres, León, Toluca, Barcelona de Guayaquil, Inter, Benfica y Oporto. El cambio se aplica a las carreras nuevas.
+- **Vender jugadores.** En la carrera, abre Gestión del club, Fichajes y presupuesto, Poner en venta a un jugador. Eliges el precio y el club interesado responde a los dos días. El traspaso se confirma en Negociaciones.
+- **Libertadores y Sudamericana de la carrera.** Los rivales salen de la tabla final de cada liga sudamericana, incluida la de Brasil. Los campeones de las dos copas juegan la Libertadores siguiente y ningún club participa en ambas. Se aplica en el próximo cambio de año. Las temporadas empezadas conservan su calendario.
+- **Esquema 4-3-1-2.** Un pivote, dos interiores, un enganche y dos delanteros.
+- **Grito de gol.** El estadio grita los goles de los dos equipos, seas local o visitante.
+- **Centros y córners.** El jugador que centra o saca el córner ya no puede rematar su propio envío.
+
 ## v0.22.0
 
 - **Tribunas variadas.** En Opciones, Audio, elige entre el ambiente clásico y hasta 12 paquetes con 23 pistas cada uno. El juego reproduce los cánticos desde el disco en orden aleatorio. Gracias a r-althor por compartir la colección original.

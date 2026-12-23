@@ -2,11 +2,13 @@
 
 Audiojuego de fútbol accesible para personas ciegas y con baja visión en Windows. Se ejecuta sin consola mediante salida directa por **NVDA** (`nvdaControllerClient` DLL), respaldo automático asíncrono por **Windows SAPI5**, ventana gráfica de alto contraste y audio espacial normalizado.
 
-## Novedades de la versión 0.22.0
+## Novedades de la versión 0.23.0
 
-En **Opciones → Audio** puedes elegir hasta 276 [pistas de tribuna](#tribunas-variadas) aportadas por r-althor. Empieza con un paquete de 23 pistas o conserva el ambiente clásico. El portable se descarga por separado de las tribunas, la cabina y las frases del relator.
+Los partidos entre equipos parejos son más disputados y hay menos penales. Puedes jugar con el esquema **4-3-1-2** y el estadio grita los goles de los dos equipos.
 
-En la primera división ecuatoriana del modo carrera, los cuatro primeros clasifican a la Libertadores y los puestos 5 a 8 a la Sudamericana para el año siguiente. El mercado anuncia también el puesto ideal antes de fichar.
+En el modo carrera puedes [poner en venta a tus jugadores](docs/carrera-dt-mundial.md#vender-jugadores). La Libertadores y la Sudamericana se arman con la tabla final de cada liga. Las carreras nuevas usan los planteles reales de 39 clubes que antes tenían jugadores generados.
+
+Boca Juniors, Racing Club, Independiente y San Lorenzo tienen los planteles corregidos por no-te-va-gustar.
 
 ¿Ya creaste un torneo? Entra en **Nuevo juego → Mis torneos** para jugarlo. Si alguien te lo compartió, elige **Crear → Importar un aporte ZIP** y abre el archivo sin descomprimirlo.
 
@@ -47,7 +49,7 @@ Para instalar sin conexión en el equipo de juego, descarga [los paquetes de aud
 
 ### Opción 2: ejecución desde código fuente (entorno Conda `futbol`)
 
-Puedes [descargar el código fuente de la versión 0.22.0](https://github.com/rayo-alcantar/audio-futbol/archive/refs/tags/v0.22.0.zip). Los modelos de voz se distribuyen por separado. Descomprime el código y abre una terminal en la carpeta del proyecto.
+Puedes [descargar el código fuente de la versión 0.23.0](https://github.com/rayo-alcantar/audio-futbol/archive/refs/tags/v0.23.0.zip). Los modelos de voz se distribuyen por separado. Descomprime el código y abre una terminal en la carpeta del proyecto.
 
 ```powershell
 # Crear el entorno por primera vez
@@ -123,7 +125,7 @@ Para jugar en Brasil, elige **Nuevo juego > Brasileirão** y selecciona la divis
 En **Nuevo juego → Modo carrera**, elige cualquier club del catálogo por nombre, región o liga. Hay 160 divisiones de 91 países, además de las ligas de clubes válidas que tengas en el Creador. Brasil se elige desde el mismo catálogo y conserva sus competiciones de carrera.
 
 - **Temporada:** juega o simula. En **Bitácoras** consulta figura, posesión, tiros, paradas, goles, asistencias, tarjetas, lesiones y cambios. Las tablas de las otras ligas se actualizan al cerrar cada año.
-- **Gestión del club:** abre los filtros de fichajes, negocia, revisa la carga física o programa cambios por minuto y marcador. Pulsa **D** en los menús y lectores de carrera para escuchar el presupuesto disponible.
+- **Gestión del club:** abre los filtros de fichajes, pon jugadores en venta, negocia, revisa la carga física o programa cambios por minuto y marcador. Pulsa **D** en los menús y lectores de carrera para escuchar el presupuesto disponible.
 - **Oficina → Director técnico:** consulta los puntos y la reputación del DT, dimite o busca un nuevo puesto. Cuando cambias de club, el dinero y los jugadores se quedan en el club anterior.
 
 El progreso se guarda tras cada avance o cambio confirmado. Retómalo desde **Partidas guardadas → Continuar: Carrera mundial de DT**. Consulta la [guía de la carrera mundial](docs/carrera-dt-mundial.md) para ver los pasos de prueba y cómo funcionan los plazos. Un guardado anterior de la carrera exclusiva de Brasil sigue visible si ya existía; no se ofrece esa modalidad al iniciar una partida nueva.
