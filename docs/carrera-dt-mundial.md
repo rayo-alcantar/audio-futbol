@@ -31,7 +31,19 @@ La carrera mundial usa `saves/partida_carrera_dt_mundial.json`. Los guardados mu
 
 Las contraofertas y la lectura clara del estado se inspiran en [la guía de carrera de EA Sports FC](https://www.ea.com/games/ea-sports-fc/fc-27/news/pitch-notes-fc27-career-mode-deep-dive). Los filtros de reclutamiento toman como referencia [Football Manager](https://www.footballmanager.com/fm26/features/powered-transferroom-fm26s-recruitment-revamp), y los cambios por minuto y marcador, [el manual de Hattrick](https://wiki.hattrick.org/wiki/Manual#Preconditioned_substitutions).
 
-## Clasificación en Ecuador y puestos de los fichajes
+## Vender jugadores
+
+1. Abre **Gestión del club → Fichajes y presupuesto → Poner en venta a un jugador**. El mercado debe estar abierto.
+2. Elige al jugador y escribe el precio que pides. El juego propone un valor orientativo.
+3. Avanza días. El club interesado responde a los dos días simulados: acepta, hace una contraoferta o se retira.
+4. Entra en **Negociaciones** y confirma el traspaso. Hasta entonces no cambian la plantilla ni el presupuesto.
+
+La lista muestra solo a los jugadores que puedes vender sin dejar corta su posición. Un jugador lesionado no se puede vender. Si ningún club lo necesita o puede pagarlo, el juego te avisa y puedes intentarlo más adelante.
+
+## Clasificación a las copas y puestos de los fichajes
+
+Los clubes de la primera división de Brasil y de Ecuador pueden clasificar a la Libertadores y la Sudamericana. Los demás participantes salen de la tabla final de cada primera división sudamericana del año que termina. Argentina y Brasil aportan más clubes que las otras ligas. Los campeones de ambas copas juegan la Libertadores siguiente y ningún club participa en las dos.
+
 
 En la primera división de Ecuador, abre **Temporada → Clasificaciones**. La carrera usa una regla simplificada sobre la tabla final. Los cuatro primeros entran a la Libertadores y los puestos del quinto al octavo, a la Sudamericana. El cupo pertenece al club. Si aceptas una oferta, cuenta la posición del equipo al que llegas.
 

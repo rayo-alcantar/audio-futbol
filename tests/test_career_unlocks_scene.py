@@ -75,7 +75,7 @@ def test_market_menu_lists_the_prestige_entry_last() -> None:
     world_market_scene.run_world_market(ctx, career, Mock())
     options = ctx.ui.menu.call_args.args[1]
     assert options[-2] == "Prestigio y desbloqueos: desactivada" and options[-1] == "Volver"
-    assert options[:4] == ["Buscar jugadores y filtrar", "Negociaciones: 0 abiertas",
+    assert options[:5] == ["Buscar jugadores y filtrar", "Poner en venta a un jugador", "Negociaciones: 0 abiertas",
                            "Avanzar días hasta novedades", "Dinero y movimientos"]
 
 

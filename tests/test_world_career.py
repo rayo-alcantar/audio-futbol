@@ -13,6 +13,7 @@ import pytest
 from audiofutbol.data.career_catalog import load_world_catalogue
 from audiofutbol.data.creations import CreationLibrary
 from audiofutbol.data.save_manager import SaveManager
+from audiofutbol.domain.competitions.career_continental import add_holders, continental_fields
 from audiofutbol.domain.competitions.career_market import transfer_value
 from audiofutbol.domain.competitions.career_recruitment import RecruitmentFilter, demands, player_age, search_players, spending_ceiling
 from audiofutbol.domain.competitions.career_simulation import TeamProfile, expected_goals, quick_match
@@ -400,6 +401,85 @@ def test_ecuador_next_season_cups(real_catalogue, place, expected):
             (restored.league, restored.league.rounds_count), (restored.draws[expected], 13)
         ) for i in range(count))
         assert min(b - a for a, b in zip(days, days[1:])) >= 3
+
+
+@pytest.fixture(scope="module")
+def finished_ecuador(real_catalogue):
+    cat = real_catalogue
+    c = WorldCareer.start(cat.leagues, cat.links, cat.stock, cat.rosters, "world:ecuador:1", "Barcelona SC", "DT")
+    while not c.finished:
+        advance(c)
+    return c.to_dict()
+
+
+def test_continental_cups_take_foreign_clubs_from_their_final_tables(finished_ecuador):
+    c = WorldCareer.from_dict(finished_ecuador)
+    for index, team in enumerate(sorted(c.league.teams, key=lambda t: t.name != c.managed)):
+        c.league.table[team.name]["pts"] = 90 - index
+    c.new_season()
+    cup = {t.name for t in c.draws["libertadores"].teams}
+    south = {"argentina", "brasil", "chile", "colombia", "paraguay", "peru", "uruguay"}
+    champions = {table[0][0] for key, table in c.world_tables.items()
+                 if key.endswith(":1") and club_key(c.clubs[table[0][0]].country) in south}
+    assert len(champions) == 7 and champions <= cup
+    assert len(cup) == 32 and c.managed in cup
+    brazil = [name for name, _ in c.world_tables["world:brasil:1"]]
+    assert set(brazil[:6]) <= cup and not set(brazil[-4:]) & cup
+
+
+def test_cup_holders_defend_their_place_and_no_club_plays_both_cups(finished_ecuador):
+    c = WorldCareer.from_dict(finished_ecuador)
+    order = [t.name for t in c.league.standings()]
+    qualifiers = {"libertadores": order[:4], "sudamericana": order[4:8]}
+    tables = {k: [(n, 0) for n in spec.club_names] for k, spec in c.leagues.items()}
+    foreign = c.leagues["world:brasil:1"].club_names[-1]
+    holders = [order[5], foreign]
+    own = add_holders(qualifiers, holders, order)
+    assert own == {"libertadores": [*order[:4], order[5]], "sudamericana": [order[4], *order[6:8]]}
+    fields = continental_fields(c.leagues, c.clubs, "Ecuador", own, tables, holders)
+    assert foreign in fields["libertadores"] and order[5] in fields["libertadores"]
+    assert [len(set(f)) for f in fields.values()] == [32, 32]
+    assert not set(fields["libertadores"]) & set(fields["sudamericana"])
+
+
+def test_career_reuses_every_real_squad_under_its_local_name(real_catalogue):
+    rosters = real_catalogue.rosters
+    for career_name, player in (("Barcelona SC", None), ("Deportivo Guadalajara", None), ("UANL Tigres", None),
+                                ("FC Internazionale Milano", None), ("San Lorenzo", "Facundo Farías")):
+        assert rosters[career_name].is_real_squad, career_name
+        assert player is None or player in {p.name for p in rosters[career_name].players}
+    generated = [n for n in real_catalogue.leagues["world:mexico:1"].club_names if n in real_catalogue.stock]
+    assert generated == ["Mazatlán FC"]
+    assert rosters["San Lorenzo"].stadium == "Estadio Pedro Bidegain"
+
+
+def test_a_player_can_be_listed_for_sale_without_waiting_for_an_offer(career):
+    player = next(p for p in career.club.players if can_release(career.club, p)
+                  and career.negotiations._interested(career, p))
+    buyer, cap = max(career.negotiations._interested(career, player), key=lambda row: row[1])
+    balance = career.market.balance
+    talk = career.negotiations.list_for_sale(career, player, cap)
+    assert (talk.buyer, talk.seller, talk.state, talk.buying) == (buyer.name, career.managed, "pending", False)
+    assert career.market.balance == balance  # nothing moves until it is confirmed
+    with pytest.raises(ValueError, match="Ya hay una negociación"):
+        career.negotiations.list_for_sale(career, player, cap)
+    for _ in range(2):
+        career._advance_day(career.day + 1)
+    assert talk.state == "agreed"
+    career.negotiations.close(career, talk)
+    assert career.market.balance == balance + cap
+    assert player.name not in {p.name for p in career.club.players}
+    assert player.name in {p.name for p in career.clubs[buyer.name].players}
+
+
+def test_listing_rejects_closed_market_and_foreign_players(career):
+    outsider = next(t for t in career.clubs.values() if t is not career.club).players[0]
+    with pytest.raises(ValueError, match="de tu club"):
+        career.negotiations.list_for_sale(career, outsider, 100)
+    career.day = 60
+    assert career.window is None
+    with pytest.raises(ValueError):
+        career.negotiations.list_for_sale(career, career.club.players[0], 100)
 
 
 def test_transfer_results_speak_preferred_role_before_bid(career, monkeypatch):

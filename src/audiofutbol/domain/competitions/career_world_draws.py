@@ -7,8 +7,9 @@ from random import Random
 from audiofutbol.domain.competitions.brasileirao import BrasileiraoA, BrasileiraoB
 from audiofutbol.domain.competitions.career_brazil_cup import CopaDoBrasil
 from audiofutbol.domain.competitions.career_brazil_rules import CONTINENTAL_TYPES
+from audiofutbol.domain.competitions.career_continental import CUP_SIZE
 from audiofutbol.domain.competitions.career_simulation import expected_goals, poisson, profile
-from audiofutbol.domain.competitions.career_squad import club_key, season_copy
+from audiofutbol.domain.competitions.career_squad import season_copy
 from audiofutbol.domain.competitions.career_world_catalog import WorldLeagueSpec
 from audiofutbol.domain.competitions.career_world_league import WorldLeague
 from audiofutbol.domain.competitions.club_tournaments import ClubTournament
@@ -18,8 +19,6 @@ A, B, C = (f"world:brasil:{i}" for i in (1, 2, 3))
 BRAZIL = (A, B, C)
 _NATIVE = {A: BrasileiraoA, B: BrasileiraoB}
 _CUPS = {CopaDoBrasil.KEY: CopaDoBrasil, **CONTINENTAL_TYPES}
-_SOUTH = {"argentina", "bolivia", "chile", "colombia", "ecuador", "paraguay",
-          "peru", "uruguay", "venezuela"}
 
 
 def start_draws(
@@ -40,19 +39,10 @@ def start_draws(
         draws[cup.KEY] = cup
     elif division != "world:ecuador:1":
         return draws
-    for key, qualifiers in (continental or {}).items():
-        if name not in qualifiers:
+    for key, names in (continental or {}).items():
+        if name not in names:
             continue
-        countries = _SOUTH - {club_key(spec.country)}
-        external = list(dict.fromkeys(
-            n for s in leagues.values() if club_key(s.country) in countries
-            for n in s.club_names if club_key(clubs[n].country) in countries
-        ))
-        rng = Random(f"continental:{year}:{key}")
-        rng.shuffle(external)
-        external.sort(key=lambda n: -(clubs[n].level + rng.uniform(-6, 6)))
-        names = [*qualifiers, *external][:32]
-        if len(names) == 32:
+        if len(names) == CUP_SIZE:
             field = {n: season_copy(clubs[n]) for n in names}
             draws[key] = CONTINENTAL_TYPES[key](None, field, field[name])
     return draws

@@ -7,11 +7,12 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from audiofutbol.domain.competitions.career_core import FIRST_YEAR, SEASON_DAYS, career_date
-from audiofutbol.domain.competitions.career_recruitment import RecruitmentFilter, player_age, search_players
+from audiofutbol.domain.competitions.career_recruitment import RecruitmentFilter, estimate_price, player_age, search_players
+from audiofutbol.domain.competitions.career_squad import can_release
 from audiofutbol.domain.competitions.career_transfer_desk import OPEN, TransferTalk
 from audiofutbol.domain.competitions.world_career import WorldCareer
 from audiofutbol.domain.formations import preferred_role_text
-from audiofutbol.domain.models import POSITION_NAMES_ES
+from audiofutbol.domain.models import POSITION_NAMES_ES, POSITION_ORDER
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.career_management import MenuAction, money, open_menu
 from audiofutbol.scenes.career_unlocks_ui import run_unlocks_menu, unlocks_label
@@ -217,6 +218,38 @@ def _desk(ctx: GameContext, career: WorldCareer, changed: Callable[[], None]) ->
         _open_talk(ctx, career, talks[pick], changed)
 
 
+def _sell(ctx: GameContext, career: WorldCareer, changed: Callable[[], None]) -> None:
+    """Put one of your own players up for sale without waiting for an offer."""
+    if not career.employed:
+        ctx.ui.speak("Necesitas dirigir un club para vender jugadores.")
+        return
+    if not career.window:
+        ctx.ui.speak("El mercado está cerrado. Podrás poner jugadores en venta en la próxima ventana.")
+        return
+    players = sorted((p for p in career.club.players if can_release(career.club, p)),
+                     key=lambda p: (POSITION_ORDER[p.position], -p.overall))
+    if not players:
+        ctx.ui.speak("Tu plantilla es demasiado corta para vender jugadores.")
+        return
+    labels = [f"{p.name}, {POSITION_NAMES_ES[p.position]}, media {p.overall}. "
+              f"Valor orientativo {_money(career, estimate_price(p, career.year))}." for p in players]
+    selected = _pick(ctx, "Poner en venta. Elige a un jugador de tu plantilla", labels)
+    if selected is None:
+        return
+    player = players[selected]
+    asking = _amount(ctx, f"Precio que pides por {player.name}", estimate_price(player, career.year))
+    if asking is None or not ctx.ui.confirm(f"¿Poner en venta a {player.name} por {_money(career, asking)}?"):
+        return
+    try:
+        talk = career.negotiations.list_for_sale(career, player, asking)
+    except ValueError as exc:
+        ctx.ui.speak(str(exc))
+        return
+    ctx.ui.speak(f"{talk.buyer} estudia la compra. Respuesta prevista: {_date(talk.response_due)}. "
+                 "El traspaso no se cierra hasta que lo confirmes en Negociaciones.")
+    changed()
+
+
 def transfer_wait(ctx: GameContext, career: WorldCareer, changed: Callable[[], None]) -> None:
     previous = career.inbox[-1:]
     days = career.wait_days(7, stop_on_news=True)
@@ -245,6 +278,7 @@ def run_world_market(ctx: GameContext, career: WorldCareer, changed: Callable[[]
         window = f"Ventana {career.window}" if career.window else "Mercado cerrado"
         idx = open_menu(ctx, f"Fichajes. {window}. Disponible: {_money(career, career.market.balance)}", [
             ("Buscar jugadores y filtrar", lambda: _filter_menu(ctx, career, changed)),
+            ("Poner en venta a un jugador", lambda: _sell(ctx, career, changed)),
             (f"Negociaciones: {active} abiertas", lambda: _desk(ctx, career, changed)),
             ("Avanzar días hasta novedades", lambda: transfer_wait(ctx, career, changed)),
             ("Dinero y movimientos", lambda: finances(ctx, career)),

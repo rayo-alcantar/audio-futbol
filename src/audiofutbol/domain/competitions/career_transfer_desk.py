@@ -96,6 +96,23 @@ class TransferDesk:
         career.unlocks.check_reach(career, seller)
         return self._add(career, seller, career.club, player, amount, "pending")
 
+    def list_for_sale(self, career: WorldCareer, player: Player, asking: int) -> TransferTalk:
+        """Offer one of your players to the club most willing to pay; it answers like any other talk."""
+        if not career.employed or not any(p is player for p in career.club.players):
+            raise ValueError("Solo puedes poner en venta a jugadores de tu club.")
+        if not 0 < asking <= 2_000_000_000:
+            raise ValueError("El importe no es válido.")
+        career._check_window()
+        if not can_release(career.club, player):
+            raise ValueError("No puedes vender a este jugador sin dejar corta la plantilla en su posición.")
+        if career.fitness.is_injured(career.club, player, career.elapsed):
+            raise ValueError("No puedes vender a un jugador lesionado.")
+        interested = self._interested(career, player)
+        if not interested:
+            raise ValueError("Ningún club necesita a este jugador y puede pagarlo por ahora.")
+        buyer, _ = max(interested, key=lambda row: row[1])
+        return self._add(career, career.club, buyer, player, asking, "pending")
+
     def counter(self, career: WorldCareer, talk: TransferTalk, amount: int) -> None:
         career._check_window()
         self._check(career, talk)
@@ -167,23 +184,30 @@ class TransferDesk:
         self.offered_windows.add(block)
         self._make_offer(career, Random(block))
 
-    def _make_offer(self, career: WorldCareer, rng: Random) -> None:
+    @staticmethod
+    def _interested(career: WorldCareer, player: Player) -> list[tuple[Team, int]]:
+        """Clubs with a squad need and enough money for `player`, with the most each would pay."""
         # Domestic clubs know the league well; interest still needs a real squad need and budget.
         country = career.leagues[career.division].country
         reach = career.unlocks.allowed_clubs(career)
-        candidates = [t for t in career.clubs.values() if t is not career.club and (
-            t.country == country if not career.unlocks.enabled
-            else reach is None or t.name in reach)]
+        pool = []
+        for buyer in career.clubs.values():
+            if buyer is career.club or not (
+                buyer.country == country if not career.unlocks.enabled else reach is None or buyer.name in reach
+            ):
+                continue
+            cap = spending_ceiling(player, buyer, career.market.club_funds[club_key(buyer.name)], career.year)
+            if cap >= demands(player, career.club, buyer, career.year) * .62 and can_sign(buyer, player.name):
+                pool.append((buyer, cap))
+        return pool
+
+    def _make_offer(self, career: WorldCareer, rng: Random) -> None:
         players = rng.sample(career.club.players, len(career.club.players))
         for player in players:
             if (not can_release(career.club, player)
                     or career.fitness.is_injured(career.club, player, career.elapsed)):
                 continue
-            pool = []
-            for buyer in candidates:
-                cap = spending_ceiling(player, buyer, career.market.club_funds[club_key(buyer.name)], career.year)
-                if cap >= demands(player, career.club, buyer, career.year) * .62 and can_sign(buyer, player.name):
-                    pool.append((buyer, cap))
+            pool = self._interested(career, player)
             if not pool:
                 continue
             buyer, cap = max(pool, key=lambda t: t[1])

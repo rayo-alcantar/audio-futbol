@@ -7,6 +7,7 @@ from random import Random
 from typing import Any, ClassVar
 
 from audiofutbol.domain.competitions.career_academy import CareerAcademy
+from audiofutbol.domain.competitions.career_continental import CUPS, add_holders, continental_fields
 from audiofutbol.domain.competitions.career_core import FIRST_YEAR, SEASON_DAYS, CareerMessage, CareerRound, ManagerCareer
 from audiofutbol.domain.competitions.career_fitness import WARNING_LOAD, CareerFitness
 from audiofutbol.domain.competitions.career_manager_profile import ManagerProfile
@@ -341,6 +342,13 @@ class WorldCareer(ManagerCareer):
         if division == "world:ecuador:1":
             order = [club for club, _ in tables[division]]
             qualifiers = {"libertadores": order[:4], "sudamericana": order[4:8]}
+        if qualifiers is not None:
+            country = self.leagues[division].country
+            holders = [cup.champion.name for key in CUPS if (cup := self.draws.get(key)) and cup.champion]
+            domestic = [n for spec in self.leagues.values() if spec.country == country for n in spec.club_names]
+            qualifiers = continental_fields(
+                self.leagues, self.clubs, country, add_holders(qualifiers, holders, domestic), tables, holders,
+            )
         draws = start_draws(next_leagues, self.clubs, division, name, self.year + 1, qualifiers)
         league = draws[division]
         if self.employed:
@@ -361,7 +369,7 @@ class WorldCareer(ManagerCareer):
         self.closed_seasons.append(record)
         self.world_tables, self.leagues = tables, next_leagues
         self.division, self.draws = division, draws
-        for key in ("libertadores", "sudamericana"):
+        for key in CUPS:
             if key in draws:
                 self.notify(f"{name} jugará la {draws[key].TITLE} en la temporada {self.year}.")
         self.negotiations.tick(self)
