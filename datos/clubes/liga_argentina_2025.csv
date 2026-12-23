@@ -219,30 +219,36 @@ River Plate,18,Lucas Beltrán,DEL,75,DC
 River Plate,19,Rafael Borré,DEL,73,DC
 River Plate,25,Lautaro Pereyra,DEL,70,ED
 River Plate,32,Agustín Ruberto,DEL,68,DC
-San Lorenzo,1,Facundo Altamirano,POR,72,POR
-San Lorenzo,12,Orlando Gill,POR,62,POR
-San Lorenzo,13,Mateo Clemente,POR,59,POR
-San Lorenzo,2,Nicolás Tripichio,DEF,73,LD
-San Lorenzo,3,Gastón Hernández,DEF,73,CE
-San Lorenzo,4,Nery Domínguez,DEF,72,CE
-San Lorenzo,6,Jhohan Romaña,DEF,72,CE
-San Lorenzo,14,Elías Báez,DEF,64,CE
-San Lorenzo,15,Nahuel Arias,DEF,62,LD
-San Lorenzo,16,Maximiliano Zelaya,DEF,62,CE
-San Lorenzo,18,Ezequiel Herrera,DEF,61,CE
-San Lorenzo,22,Fabricio López,DEF,61,CE
-San Lorenzo,24,Daniel Herrera,DEF,60,LI
-San Lorenzo,25,Ramiro Pedroza,DEF,57,CE
-San Lorenzo,5,Ezequiel Cerutti,MED,70,VD
-San Lorenzo,8,Emanuel Cecchini,MED,67,MC
-San Lorenzo,10,Manuel Insaurralde,MED,66,MC
-San Lorenzo,17,Francisco Perruzzi,MED,65,MC
-San Lorenzo,20,Valentin Escalante,MED,62,MCD
-San Lorenzo,21,Agustin Ladstatter,MED,57,MC
-San Lorenzo,7,Andrés Vombergar,DEL,74,DC
-San Lorenzo,9,Diego Herazo,DEL,71,DC
-San Lorenzo,11,Matías Reali,DEL,70,DC
-San Lorenzo,19,Alexis Cuello,DEL,67,EI
+San Lorenzo,1,Mateo Clemente,POR,68,POR
+San Lorenzo,31,Demian Talavera,POR,67,POR
+San Lorenzo,66,Santi Torres,POR,65,POR
+San Lorenzo,54,Nicolás Blanco,DEF,67,LD
+San Lorenzo,30,Nahuel Arias,DEF,70,LD
+San Lorenzo,32,Ezequiel Herrera,DEF,73,LD
+San Lorenzo,23,Gastón Hernández,DEF,72,CE
+San Lorenzo,2,Danilo Arboleda,DEF,70,CE
+San Lorenzo,19,Emiliano Amor,DEF,71,CE
+San Lorenzo,35,Alejo Córdoba,DEF,68,CE
+San Lorenzo,36,Daniel Herrera,DEF,72,CE
+San Lorenzo,77,Agustín Pérez,DEF,69,CE
+San Lorenzo,3,Teo Rodríguez Pagano,DEF,73,LI
+San Lorenzo,88,Benjamín Ruberto,DEF,67,LI
+San Lorenzo,24,Nicolás Tripichio,MED,73,MCD
+San Lorenzo,27,Martín Río,MED,70,MC
+San Lorenzo,22,Juan Pablo Álvarez,MED,71,MC
+San Lorenzo,5,Ignacio Perruzzi,MED,72,MCD
+San Lorenzo,62,Gonzalo Alassia,MED,67,MC
+San Lorenzo,13,Juan Cruz Rattalino,MED,69,MC
+San Lorenzo,38,Facundo Farías,MED,76,MP
+San Lorenzo,10,Facundo Gulli,MED,75,MP
+San Lorenzo,47,Ignacio Zaballa,MED,68,MP
+San Lorenzo,39,Uriel Ojeda,DEL,72,EI
+San Lorenzo,11,Máximo Atrio,DEL,68,ED
+San Lorenzo,12,Nahuel Romero,DEL,68,ED
+San Lorenzo,9,Alexis Cuello,DEL,74,DC
+San Lorenzo,21,Gustavo Del Prete,DEL,71,DC
+San Lorenzo,44,Alan Salas,DEL,69,DC
+San Lorenzo,14,Agustín Ladstatter,DEL,72,ED
 Tigre,1,Felipe Zenobio,POR,69,POR
 Tigre,12,Tomás Sultani,POR,67,POR
 Tigre,13,Alan Sosa,POR,64,POR

@@ -119,40 +119,63 @@ Atlético Mineiro,11,Reinier,DEL,74,DC
 Atlético Mineiro,28,Tomás Cuello,DEL,74,DC
 Atlético Mineiro,9,Mateo Cassierra,DEL,76,EI
 Atlético Mineiro,19,Dudu,DEL,75,ED
-Racing Club,21,Facundo Cambeses,POR,75,POR
-Racing Club,1,Matías Tagliamonte,POR,70,POR
-Racing Club,3,Marco Di Césare,DEF,76,CE
-Racing Club,2,Nazareno Colombo,DEF,74,LD
-Racing Club,6,Matías Pérez,DEF,72,CE
-Racing Club,4,Juan Barinaga,DEF,73,CE
-Racing Club,13,Ezequiel Cannavo,DEF,71,CE
-Racing Club,27,Gabriel Rojas,DEF,75,LI
-Racing Club,10,Matko Miljevic,MED,74,MP
-Racing Club,8,Ulises Ortegoza,MED,74,MC
-Racing Club,5,Matías Kranevitter,MED,73,MC
-Racing Club,15,Gastón Lodico,MED,73,MP
-Racing Club,16,Alan Forneris,MED,71,MCD
-Racing Club,28,Santiago Solari,DEL,75,ED
-Racing Club,9,Adrián Martínez,DEL,77,EI
-Racing Club,7,Maximiliano Salas,DEL,75,EI
-Racing Club,11,Luciano Vietto,DEL,74,DC
-Independiente,33,Rodrigo Rey,POR,76,POR
-Independiente,1,Sebastián Mele,POR,72,POR
-Independiente,4,Santiago Arias,DEF,74,LD
-Independiente,26,Kevin Lomónaco,DEF,76,CE
-Independiente,2,Juan Fedorco,DEF,72,LI
-Independiente,3,Facundo Zabala,DEF,72,CE
-Independiente,6,Sebastián Valdéz,DEF,72,CE
-Independiente,14,Leo Godoy,DEF,73,CE
-Independiente,23,Iván Marcone,MED,73,MC
-Independiente,8,Lucas González,MED,73,MCD
-Independiente,10,Lautaro Millán,MED,72,MCD
-Independiente,11,Federico Mancuello,MED,72,MP
-Independiente,5,Felipe Loyola,MED,75,MCD
-Independiente,9,Gabriel Ávalos,DEL,75,ED
-Independiente,7,Santiago Montiel,DEL,74,EI
-Independiente,19,Matías Giménez,DEL,73,EI
-Independiente,18,Ignacio Maestro Puch,DEL,71,DC
+Racing Club,1,Francisco Gómez,POR,68,POR
+Racing Club,12,Matías Tagliamonte,POR,70,POR
+Racing Club,25,Facundo Cambeses,POR,77,POR
+Racing Club,2,Matías Pérez,DEF,72,CE
+Racing Club,3,Marco Di Cesare,DEF,74,CE
+Racing Club,4,Ezequiel Cannavo,DEF,73,LD
+Racing Club,14,Juan Barinaga,DEF,73,LD
+Racing Club,15,Gastón Martirena,DEF,76,LD
+Racing Club,18,Luis Alfonso Espino,DEF,71,LI
+Racing Club,23,Nazareno Colombo,DEF,74,CE
+Racing Club,31,Gonzalo González,DEF,68,CE
+Racing Club,43,Gonzalo Escudero,DEF,72,CE
+Racing Club,5,Matías Kranevitter,MED,73,MCD
+Racing Club,8,Alan Forneris,MED,71,MCD
+Racing Club,10,Matko Miljevic,MED,75,MP
+Racing Club,11,Matías Zaracho,MED,76,MP
+Racing Club,16,Ulises Ortegoza,MED,76,MC
+Racing Club,19,Ignacio Rodríguez,MED,73,MC
+Racing Club,20,Gastón Lodico,MED,75,MC
+Racing Club,21,Valentín Carboni,MED,74,MP
+Racing Club,24,Adrián Fernández,MED,72,MC
+Racing Club,33,Leonel Pérez,MED,70,MCD
+Racing Club,7,Duván Vergara,DEL,75,ED
+Racing Club,9,Adrián Martínez,DEL,76,DC
+Racing Club,17,Tomás Conechny,DEL,74,EI
+Racing Club,22,Elías Torres,DEL,73,DC
+Racing Club,27,Leandro Córdoba,DEL,68,ED
+Racing Club,32,Lautaro Díaz,DEL,74,ED
+Independiente,33,Rodrigo Rey,POR,74,POR
+Independiente,77,Santiago Mele,POR,76,POR
+Independiente,1,Joaquín Blázquez,POR,69,POR
+Independiente,4,Santiago Arias,DEF,73,LD
+Independiente,29,Leonardo Godoy,DEF,74,LD
+Independiente,22,Facundo Zabala,DEF,73,LI
+Independiente,36,Sebastián Valdéz,DEF,72,CE
+Independiente,2,Franco Calderón,DEF,73,CE
+Independiente,39,Jonathan De Irastorza,DEF,70,CE
+Independiente,13,Juan Fedorco,DEF,71,CE
+Independiente,40,Joshua Velardez,DEF,67,LD
+Independiente,5,Nahuel Banegas,DEF,73,LI
+Independiente,21,Fernando Closter,DEF,66,CE
+Independiente,20,Facundo Cruz,MED,68,MC
+Independiente,15,Matheo Benítez Machuca,MED,66,MC
+Independiente,23,Iván Marcone,MED,74,MCD
+Independiente,16,Mateo Pérez Curci,MED,70,MC
+Independiente,32,David Martínez,MED,68,MC
+Independiente,8,Maximiliano Meza,MED,75,VD
+Independiente,30,Tomás Parmo,MED,71,MP
+Independiente,14,Lautaro Millán,MED,73,MP
+Independiente,10,Luciano Cabral,MED,72,MP
+Independiente,11,Imanol Machuca,DEL,73,ED
+Independiente,9,Iván Morales,DEL,72,DC
+Independiente,6,Ezequiel Ávila,DEL,74,DC
+Independiente,7,Santiago Montiel,DEL,75,EI
+Independiente,34,Felipe Tempone,DEL,67,DC
+Independiente,25,Nahuel Junco,DEL,68,DC
+Independiente,19,Matías Abaldo,DEL,72,ED
 Vélez Sarsfield,1,Tomás Marchiori,POR,75,POR
 Vélez Sarsfield,12,Facundo Sanguinetti,POR,71,POR
 Vélez Sarsfield,2,Emanuel Mammana,DEF,74,CE

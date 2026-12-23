@@ -79,6 +79,25 @@ def test_river_plate_preserves_sided_centre_backs_in_editor_and_league():
     }
 
 
+def test_contributed_argentine_rosters_reach_league_and_editor():
+    paths = AppPaths.detect()
+    teams = {t.name: t for t in load_registered_club_field(paths, "liga_argentina")[2].values()}
+    expected = {  # club: (squad size, file, sample player, role, overall)
+        "Boca Juniors": (29, "libertadores_clubes.csv", "Enner Valencia", "DC", 74),
+        "Independiente": (29, "sudamericana_clubes.csv", "Santiago Montiel", "EI", 75),
+        "Racing Club": (28, "sudamericana_clubes.csv", "Matías Tagliamonte", "POR", 70),
+        "San Lorenzo": (30, "liga_argentina_2025.csv", "Facundo Farías", "MP", 76),
+    }
+    for club, (size, source, name, role, overall) in expected.items():
+        roster = read_roster_csv(paths.clubs_dir / source, club)
+        assert len(roster) == len(teams[club].players) == size
+        assert len({p.number for p in roster}) == size
+        player = next(p for p in teams[club].players if p.name == name)
+        assert (player.puesto, player.overall) == (role, overall)
+        assert abs(teams[club].level - teams[club].strength()) < 1
+    assert next(p for p in teams["Boca Juniors"].players if p.name == "Leonel Flores").puesto == "ED"
+
+
 def test_zip_contains_only_portable_data_and_clones_embedded_teams(tmp_path: Path) -> None:
     official = create_generic_team("Club oficial", 68)
     custom = _club()
